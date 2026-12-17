@@ -1,22 +1,19 @@
 # Benchmark report: GPT-6.3 Astra vs Gemini 4 Neon via the GitHub Copilot SDK
 
-> **Scope.** Two models, ten reconstructed tasks, two runs with different effort settings, **one run per cell**.
-> Tasks are original reconstructions of publicly described work, not the blog post's fixtures
-> ([PROVENANCE](PROVENANCE.md)). Benchmark figures come from `results.jsonl` of the two runs
-> below; figures in the blog-comparison section labelled "Blog" are quoted from the original
-> post. Per-session detail is in [RESULTS](RESULTS.md).
+> **Scope.** Two models, ten tasks, two runs with different effort settings, **one run per cell**.
+> Tasks are original fixtures ([PROVENANCE](PROVENANCE.md)). All figures come from
+> `results.jsonl` of the two runs below. Per-session detail is in [RESULTS](RESULTS.md).
 
 > **The two runs**
 >
 > | Run | Role | Effort per task |
 > |---|---|---|
 > | **Equal effort** (both models at `medium`) | Main comparison | `medium` for both models on every task |
-> | **Blog-inspired settings** (medium/high by task) | Secondary | Each model at the effort the blog post used for that test; see the [settings key](#settings-key) |
+> | **Per-task settings** | Secondary | Each task and model ran at a single level, either `medium` or `high`; see the [settings key](#settings-key) |
 >
-> "Blog-inspired settings" is my label for the second run. It is **not an effort level**: each model only
-> accepts its own levels (`low`/`medium`/`high`, plus `xhigh`/`max` for Astra). In the code and raw data the
-> run is called `published-effort`; that is only the runner's profile ID. It is not an exact recreation of the
-> blog either, because the harness, fixtures and graders differ.
+> "Per-task settings" is a name for the second run, **not an effort level**: each model only accepts its own
+> levels (`low`/`medium`/`high`, plus `xhigh`/`max` for Astra). In the code and raw data the run is called
+> `published-effort`; that is only the runner's profile ID.
 
 ## At a glance
 
@@ -26,7 +23,7 @@
 | Valid sessions (exact model + effort, no Auto/BYOK) | 20 / 20 | 20 / 20 |
 | Faster on | **10 / 10 tasks** (both runs) | 0 / 10 |
 | Fewer Copilot credits — **equal effort (main)** | 2 / 10 tasks | **8 / 10 tasks** |
-| Fewer Copilot credits — blog-inspired settings | 5 / 10 tasks | 5 / 10 tasks |
+| Fewer Copilot credits — per-task settings | 5 / 10 tasks | 5 / 10 tasks |
 | Native video / audio input via Copilot | ❌ not offered | ❌ not offered |
 
 **Takeaways**
@@ -35,9 +32,8 @@
 |---|---|---|
 | 1 | No correctness gap on this task set: every public and hidden check passed for both models | Medium: single run, the graders act as a floor |
 | 2 | Astra is consistently faster (median 3.4× at equal effort) | High for this setup |
-| 3 | Neon is cheaper at equal effort; with blog-inspired settings the per-task cost winners match the blog on all 6 priced tasks | Medium: cost depends on run-to-run token variance |
-| 4 | The only clear reversals vs the blog are Swift-to-Rust speed, search runtime and port code size | Low: single runs on reconstructed fixtures |
-| 5 | Long-context Q&A is Astra's most expensive task relative to Neon (higher input price) | Medium |
+| 3 | Neon is cheaper at equal effort; raising Neon to `high` on five tasks brings total credits close to Astra's | Medium: cost depends on run-to-run token variance |
+| 4 | Long-context Q&A is Astra's most expensive task relative to Neon (higher input price) | Medium |
 
 ## How it was run
 
@@ -68,20 +64,18 @@ flowchart LR
 
 Efforts below are as recorded on every model call in the run data, not just as requested.
 
-| Task | Equal effort: Astra · Neon | Blog-inspired: Astra | Blog-inspired: Neon |
+| Task | Equal effort: Astra · Neon | Per-task: Astra | Per-task: Neon |
 |---|:---:|:---:|:---:|
 | **01** SQLite queue | medium · medium | medium | **high** |
 | **02** Markdown search | medium · medium | medium | **high** |
 | **03** Swift-to-Rust port | medium · medium | medium | **high** |
 | **04** Video+audio bug | medium · medium | medium | medium |
 | **05** Drum machine | medium · medium | medium | **high** |
-| **06** Scheduler bugfix | medium · medium | medium | medium ¹ |
+| **06** Scheduler bugfix | medium · medium | medium | medium |
 | **07** Pricing UI | medium · medium | medium | **high** |
 | **08** Long-context Q&A | medium · medium | **high** | **high** |
 | **09** Voice rewrite | medium · medium | medium | medium |
 | **10** Swift 6 package | medium · medium | medium | medium |
-
-¹ The blog reported test 6 at both `medium` and `high` for Neon; this run used `medium`.
 
 ## Run totals
 
@@ -89,13 +83,13 @@ Efforts below are as recorded on every model call in the run data, not just as r
 |---|---|:---:|---:|---:|---:|---:|
 | Equal effort (main) | Astra | 10/10 | 575.5 | 10m 27s | 97 | 39,566 |
 | Equal effort (main) | Neon | 10/10 | 405.3 | 32m 42s | 123 | 167,537 |
-| Blog-inspired | Astra | 10/10 | 599.9 | 11m 00s | 104 | 40,266 |
-| Blog-inspired | Neon | 10/10 | 581.3 | 61m 51s | 146 | 256,634 |
+| Per-task settings | Astra | 10/10 | 599.9 | 11m 00s | 104 | 40,266 |
+| Per-task settings | Neon | 10/10 | 581.3 | 61m 51s | 146 | 256,634 |
 
 ```mermaid
 xychart-beta
   title "Total Copilot AI credits per model and run"
-  x-axis ["Astra · equal", "Neon · equal", "Astra · blog-insp.", "Neon · blog-insp."]
+  x-axis ["Astra · equal", "Neon · equal", "Astra · per-task", "Neon · per-task"]
   y-axis "AI credits" 0 --> 700
   bar [575.5, 405.3, 599.9, 581.3]
 ```
@@ -103,7 +97,7 @@ xychart-beta
 ```mermaid
 xychart-beta
   title "Total wall time in minutes per model and run"
-  x-axis ["Astra · equal", "Neon · equal", "Astra · blog-insp.", "Neon · blog-insp."]
+  x-axis ["Astra · equal", "Neon · equal", "Astra · per-task", "Neon · per-task"]
   y-axis "minutes" 0 --> 70
   bar [10.4, 32.7, 11.0, 61.8]
 ```
@@ -209,9 +203,9 @@ Bars = wall-time ratio · line = credit ratio.
 
 Input includes cached tokens. Credits are Copilot-reported (`totalNanoAiu / 1e9`); separate API-list-price estimates are in [RESULTS](RESULTS.md).
 
-## Secondary: blog-inspired settings (medium/high by task)
+## Secondary: per-task settings
 
-Each model at the effort the blog used for that test (see the [settings key](#settings-key)), mainly Neon at `high` on the hard tasks. This run exists to compare with the post; use the equal-effort run for a like-for-like comparison.
+Each task and model ran at one level, either `medium` or `high` (see the [settings key](#settings-key)): mainly Neon at `high` on the harder tasks, and both models at `high` on long-context Q&A. Use the equal-effort run for a like-for-like comparison.
 
 ### Wall time
 
@@ -265,98 +259,14 @@ Each model at the effort the blog used for that test (see the [settings key](#se
 
 > ⚠️ Neon on **01** includes one model call that took ~17 minutes (1,029 s from `turn_start` to `usage`, no other events), which points to a slow service response rather than agent work. It is reported as measured.
 
-### Compared with the original post
-
-Source: Flavio Copes, [*GPT-6.3 Astra vs Gemini 4 Neon*](https://flaviocopes.com/gpt-6-3-astra-vs-gemini-4-neon/) (updated Dec 13, 2026), mainly its
-[10-test scoreboard](https://flaviocopes.com/gpt-6-3-astra-vs-gemini-4-neon/#the-full-10-test-scoreboard). Blog figures below are quoted from that page.
-My figures come from the **blog-inspired settings** run, which uses the post's effort per test
-(see the [settings key](#settings-key)).
-
-#### Short answer: mostly the same direction, not opposite
-
-| Question | Blog (native tools) | This repo (blog-inspired settings) | Verdict |
-|---|---|---|---|
-| Who is faster? | Astra on 9 / 10 | Astra on 10 / 10 | ✅ agrees, except the Swift-to-Rust port |
-| Who is cheaper, on the 6 tasks the blog priced? | Astra 4, Neon 2 | Astra 4, Neon 2 (same tasks) | ✅ agrees on all 6 |
-| How big is Astra's cost advantage? | Up to 4.1× (search) | Up to 1.4× | ⚠️ smaller here, see [why](#why-astra-looks-more-expensive-here) |
-| Thinking tokens | Astra 57–576 · Neon 7.8k–47k | Astra 0–230 · Neon 2.4k–35k | ✅ same pattern |
-| Hidden-test correctness | Tie, except Neon 4/5 browser on the UI | Tie 20/20 | ➖ no separation in either |
-| Neon cheaper overall? | No | **Only at equal `medium`** (8 / 10 tasks) | ⚠️ a different setting, not a reversal |
-
-The "opposite" impression comes from the **equal-effort** run, a setting the blog never used:
-dropping Neon from `high` to `medium` cuts its tokens enough that it wins on cost. At the
-blog's own settings, cost winners match task by task.
-
-#### Task by task (blog-inspired settings vs blog)
-
-Ratios are Neon ÷ Astra: above 1 means Neon was slower or costlier.
-
-| Blog test → repo task | Blog time ratio | Mine | Blog cost ratio | Mine | Direction |
-|---|---:|---:|---:|---:|---|
-| 1 SQLite queue → **01** | 2.1× | 1.9× ¹ | 1.38× | 1.16× | ✅ same |
-| 2 Markdown search → **02** | 5.4× | 7.6× | 4.15× | 1.35× | ✅ same, smaller cost gap |
-| 3 Swift → Rust port → **03** | **0.9×** (Neon faster) | **3.0×** (Astra faster) | 0.72× | 0.84× | ⚠️ speed reversed · cost same |
-| 4 Video + audio bug → **04** | not comparable | 3.2× | not comparable | 0.59× | ➖ different input mode ² |
-| 5 Drum machine → **05** | 1.8× | 4.0× | 1.22× | 1.35× | ✅ same |
-| 6 JS bug fix → **06** | 2.6× (Neon `medium`) | 3.9× | not priced | 0.67× | ✅ speed same |
-| 7 Cost UI → **07** | 2.1× | 3.7× | not priced | 1.40× | ✅ speed same |
-| 8 Swift 6 package → **10** | 2.1× | 4.1× | not priced | 0.84× | ✅ speed same |
-| 9 110k-token search → **08** | 9.7× | 9.9× | 0.46× | 0.38× | ✅ same |
-| 10 Blog rewrite → **09** | 3.5× | 3.6× | 1.59× | 1.17× | ✅ same |
-
-¹ Excludes a single 1,029 s service-side wait. Including it, the ratio is 18.2×.
-² The blog sent an MP4 natively. Neon at the default 1 FPS missed the flash, and passed at `fps: 5`. Copilot offers no
-video or audio input, so task 04 here is a frame + WAV-derived reconstruction, and its result says nothing about native video.
-
-#### Secondary observations
-
-| Observation | Blog | This repo | Note |
-|---|---|---|---|
-| Search code size (Astra vs Neon) | 207 vs 1,189 lines | 154 vs 740 lines | ✅ Neon ~5× larger in both |
-| Drum machine file size | 20 KB vs 70 KB | 19.1 KB vs 48.4 KB | ✅ Neon larger in both |
-| Swift-package diff (+ lines) | +86 vs +207 | +87 vs +300 | ✅ Astra smaller in both |
-| Port diff (+ lines) | Astra +896 vs Neon +531 | Astra +666 vs Neon +1,284 | ⚠️ reversed |
-| Search **runtime**, 200 unique queries | **Neon** 3.75 ms vs 6.39 ms | **Astra** 3.3 ms vs 6.4 ms | ⚠️ reversed · single timing, different corpus |
-| Search runtime, repeated queries | **Astra** 1.55 ms (query cache) | **Neon** 7.8 ms vs 13.3 ms | ⚠️ reversed · no query-cache speedup visible for Astra in this run |
-| UI browser checks | Astra 5/5 · Neon 4/5 (dark-mode bug) | 5/5 · 5/5 | ➖ different fixture and checks |
-
-Build time (how long the agent took) and runtime (how fast the code it wrote runs) are separate
-axes. The runtime reversals come from one measurement each on a reconstructed corpus, so read them as
-"no consistent winner" rather than a firm result.
-
-#### Why Astra looks more expensive here
-
-| Factor | Blog (Codex CLI / Antigravity) | This repo (Copilot runtime) | Effect |
-|---|---|---|---|
-| Astra cached share of input | 94–97 % (tests 1, 2, 3, 5) | **41–63 %** | Astra pays more full-price input |
-| Astra cache-write tokens | not reported | 8k–20k per agent task, priced at $10/M | Adds cost the blog may not show |
-| Share of Astra's cost from input | — | 51–84 % on agent tasks | Input price (2.7× Neon's) dominates |
-| Neon cached share | 87–95 % | 62–87 % | Smaller change |
-| Fixed agent overhead | Native harness prompts | ~13k-token Copilot system + tool prompt per call | Raises the floor for both models |
-
-Copilot AI credits matched the token × list-price estimate to within 0.005¢ in all 40 sessions, so
-"credits" here behave like API-list cents. Absolute dollar amounts are therefore comparable in
-**kind** with the blog's API-equivalent costs, but not in **size**: harness, prompts, caching and
-fixtures all differ.
-
-#### What is not comparable
-
-| Item | Reason |
-|---|---|
-| Absolute times and costs | Different harness, machine, network and reconstructed fixtures |
-| Task 04 (video) | No native video or audio via Copilot; a derived-media reconstruction only |
-| Hidden-test scores | Check counts mirror the post (for example 11 hidden + 2 public on 01), but the checks themselves are original reconstructions |
-| Neon `xhigh` | Not offered by the SDK; the blog didn't use it in the scoreboard either |
-| Variance | Both sources report one run per cell |
-
 ## Capability and validity notes
 
 | Topic | Status | Effect on this report |
 |---|---|---|
 | Native video / audio input | ❌ Copilot model catalog lists images + PDF only, for both models | Task 04 ran in **shared-derived** mode (frames + WAV-derived data on disk), not native MP4/audio/FPS |
-| Neon `xhigh` effort | ❌ not in the SDK's supported efforts | The blog-inspired run caps Neon at `high` |
-| Harness | Copilot runtime, not the post's native CLIs | Tooling and system prompts differ from the original post |
-| Task fixtures | Original reconstructions | Not comparable number-for-number with the post |
+| Neon `xhigh` effort | ❌ not in the SDK's supported efforts | The per-task settings run caps Neon at `high` |
+| Harness | Copilot runtime with its own system prompt and tools | Results reflect Copilot's agent harness, not each vendor's native tooling |
+| Task fixtures | Original fixtures, one per task | Conclusions apply to this task set only |
 | Repetitions | 1 run per cell | No variance estimate; differences under about 1.5× may be noise |
 | Model / effort verification | ✅ every call matched, no Auto, no BYOK | All 40 sessions counted |
 | Policy denials | 1–2 per session in 05 / 07 (browser or `npx` probes outside the workspace) | Both models continued and passed |
