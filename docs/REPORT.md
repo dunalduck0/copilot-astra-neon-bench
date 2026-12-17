@@ -22,9 +22,20 @@
 | Tasks passed (both runs) | ✅ 20 / 20 | ✅ 20 / 20 |
 | Valid sessions (exact model + effort, no Auto/BYOK) | 20 / 20 | 20 / 20 |
 | Faster on | **10 / 10 tasks** (both runs) | 0 / 10 |
-| Fewer Copilot credits — **equal effort (main)** | 2 / 10 tasks | **8 / 10 tasks** |
-| Fewer Copilot credits — per-task settings | 5 / 10 tasks | 5 / 10 tasks |
+| Tasks with lower credit usage — **equal effort (main)** | 2 / 10 tasks | **8 / 10 tasks** |
+| Tasks with lower credit usage — per-task settings | 5 / 10 tasks | 5 / 10 tasks |
 | Native video / audio input via Copilot | ❌ not offered | ❌ not offered |
+
+The "Tasks with lower credit usage" rows **count tasks**, not credits: on each task, the model that
+used fewer credits gets one point. Neither model used zero credits on any task. A 5–5 count can still
+come with different totals, because the tasks one model wins can cost more than the ones the other wins.
+
+**Total Copilot AI credits** (difference = Neon − Astra, with Astra as the baseline)
+
+| Run | Astra | Neon | Difference | Difference (%) |
+|---|---:|---:|---:|---:|
+| Equal effort (main) | 575.4 | 405.4 | −170.0 | −29.5% |
+| Per-task settings | 600.0 | 581.4 | −18.6 | −3.1% |
 
 **Takeaways**
 
@@ -81,17 +92,17 @@ Efforts below are as recorded on every model call in the run data, not just as r
 
 | Run | Model | Passed | Copilot credits | Wall time (sum) | Tool calls | Output tokens |
 |---|---|:---:|---:|---:|---:|---:|
-| Equal effort (main) | Astra | 10/10 | 575.5 | 10m 27s | 97 | 39,566 |
-| Equal effort (main) | Neon | 10/10 | 405.3 | 32m 42s | 123 | 167,537 |
-| Per-task settings | Astra | 10/10 | 599.9 | 11m 00s | 104 | 40,266 |
-| Per-task settings | Neon | 10/10 | 581.3 | 61m 51s | 146 | 256,634 |
+| Equal effort (main) | Astra | 10/10 | 575.4 | 10m 27s | 97 | 39,566 |
+| Equal effort (main) | Neon | 10/10 | 405.4 | 32m 42s | 123 | 167,537 |
+| Per-task settings | Astra | 10/10 | 600.0 | 11m 00s | 104 | 40,266 |
+| Per-task settings | Neon | 10/10 | 581.4 | 61m 51s | 146 | 256,634 |
 
 ```mermaid
 xychart-beta
   title "Total Copilot AI credits per model and run"
   x-axis ["Astra · equal", "Neon · equal", "Astra · per-task", "Neon · per-task"]
   y-axis "AI credits" 0 --> 700
-  bar [575.5, 405.3, 599.9, 581.3]
+  bar [575.4, 405.4, 600.0, 581.4]
 ```
 
 ```mermaid
@@ -102,7 +113,7 @@ xychart-beta
   bar [10.4, 32.7, 11.0, 61.8]
 ```
 
-Total spent across both runs: **2162.0 AI credits**.
+Total spent across both runs: **2,162.2 AI credits**.
 
 ## Main comparison: equal effort (both models at `medium`)
 
