@@ -8,12 +8,16 @@
 >
 > | Run | Role | Effort per task |
 > |---|---|---|
-> | **Equal effort** (both models at `medium`) | Main comparison | `medium` for both models on every task |
+> | **Both at `medium`** | Main comparison | `medium` for both models on every task |
 > | **Per-task settings** | Secondary | Each task and model ran at a single level, either `medium` or `high`; see the [settings key](#settings-key) |
 >
 > "Per-task settings" is a name for the second run, **not an effort level**: each model only accepts its own
 > levels (`low`/`medium`/`high`, plus `xhigh`/`max` for Astra). In the code and raw data the run is called
-> `published-effort`; that is only the runner's profile ID.
+> `published-effort`; that is only the runner's profile ID. Likewise `equal-medium` is only the runner's ID for the first run.
+>
+> **Same name, not same effort.** `medium` is defined separately by each model provider, so the shared
+> label does not imply equal reasoning, compute, token use or cost. Measured at `medium` across all ten tasks,
+> Astra reported **593** reasoning tokens in total and Neon **76,004**.
 
 ## At a glance
 
@@ -22,7 +26,7 @@
 | Tasks passed (both runs) | ✅ 20 / 20 | ✅ 20 / 20 |
 | Valid sessions (exact model + effort, no Auto/BYOK) | 20 / 20 | 20 / 20 |
 | Faster on — both runs | **10 of 10 tasks** | 0 of 10 tasks |
-| Used fewer Copilot credits on — equal effort | 2 of 10 tasks | **8 of 10 tasks** |
+| Used fewer Copilot credits on — both at `medium` | 2 of 10 tasks | **8 of 10 tasks** |
 | Used fewer Copilot credits on — per-task settings | 5 of 10 tasks | 5 of 10 tasks |
 | Native video / audio input via Copilot | ❌ not offered | ❌ not offered |
 
@@ -34,7 +38,7 @@ come with different totals, because the tasks one model wins can cost more than 
 
 | Run | Astra | Neon | Difference | Difference (%) |
 |---|---:|---:|---:|---:|
-| Equal effort (main) | 575.4 | 405.4 | −170.0 | −29.5% |
+| Both at `medium` (main) | 575.4 | 405.4 | −170.0 | −29.5% |
 | Per-task settings | 600.0 | 581.4 | −18.6 | −3.1% |
 
 **Takeaways**
@@ -42,8 +46,8 @@ come with different totals, because the tasks one model wins can cost more than 
 | # | Finding | Confidence |
 |---|---|---|
 | 1 | No correctness gap on this task set: every public and hidden check passed for both models | Medium: single run, the graders act as a floor |
-| 2 | Astra is consistently faster (median 3.4× at equal effort) | High for this setup |
-| 3 | Neon is cheaper at equal effort; raising Neon to `high` on five tasks brings total credits close to Astra's | Medium: cost depends on run-to-run token variance |
+| 2 | Astra is consistently faster (median 3.4× with both at `medium`) | High for this setup |
+| 3 | Neon is cheaper with both at `medium`; raising Neon to `high` on five tasks brings total credits close to Astra's | Medium: cost depends on run-to-run token variance |
 | 4 | Long-context Q&A is Astra's most expensive task relative to Neon (higher input price) | Medium |
 
 ## How it was run
@@ -75,7 +79,7 @@ flowchart LR
 
 Efforts below are as recorded on every model call in the run data, not just as requested.
 
-| Task | Equal effort: Astra · Neon | Per-task: Astra | Per-task: Neon |
+| Task | Both at `medium`: Astra · Neon | Per-task: Astra | Per-task: Neon |
 |---|:---:|:---:|:---:|
 | **01** SQLite queue | medium · medium | medium | **high** |
 | **02** Markdown search | medium · medium | medium | **high** |
@@ -92,15 +96,15 @@ Efforts below are as recorded on every model call in the run data, not just as r
 
 | Run | Model | Passed | Copilot credits | Wall time (sum) | Tool calls | Output tokens |
 |---|---|:---:|---:|---:|---:|---:|
-| Equal effort (main) | Astra | 10/10 | 575.4 | 10m 27s | 97 | 39,566 |
-| Equal effort (main) | Neon | 10/10 | 405.4 | 32m 42s | 123 | 167,537 |
+| Both at `medium` (main) | Astra | 10/10 | 575.4 | 10m 27s | 97 | 39,566 |
+| Both at `medium` (main) | Neon | 10/10 | 405.4 | 32m 42s | 123 | 167,537 |
 | Per-task settings | Astra | 10/10 | 600.0 | 11m 00s | 104 | 40,266 |
 | Per-task settings | Neon | 10/10 | 581.4 | 61m 51s | 146 | 256,634 |
 
 ```mermaid
 xychart-beta
   title "Total Copilot AI credits per model and run"
-  x-axis ["Astra · equal", "Neon · equal", "Astra · per-task", "Neon · per-task"]
+  x-axis ["Astra · both medium", "Neon · both medium", "Astra · per-task", "Neon · per-task"]
   y-axis "AI credits" 0 --> 700
   bar [575.4, 405.4, 600.0, 581.4]
 ```
@@ -108,14 +112,14 @@ xychart-beta
 ```mermaid
 xychart-beta
   title "Total wall time in minutes per model and run"
-  x-axis ["Astra · equal", "Neon · equal", "Astra · per-task", "Neon · per-task"]
+  x-axis ["Astra · both medium", "Neon · both medium", "Astra · per-task", "Neon · per-task"]
   y-axis "minutes" 0 --> 70
   bar [10.4, 32.7, 11.0, 61.8]
 ```
 
 Total spent across both runs: **2,162.2 AI credits**.
 
-## Main comparison: equal effort (both models at `medium`)
+## Main comparison: both at `medium`
 
 Every task passed for both models, so the comparison is speed and cost. Bars are scaled to the longest value in each chart.
 
@@ -169,13 +173,13 @@ Every task passed for both models, so the comparison is speed and cost. Bars are
 | **09** Voice rewrite | Astra | 10.1 | `██` |
 | | Neon | 12.4 | `███` |
 
-### Neon relative to Astra (equal effort)
+### Neon relative to Astra (both at `medium`)
 
 Ratio above 1 means Neon used more; below 1 means Neon used less.
 
 ```mermaid
 xychart-beta
-  title "Neon / Astra ratio by task (equal effort)"
+  title "Neon / Astra ratio by task (both at medium)"
   x-axis ["10", "01", "02", "03", "04", "05", "06", "07", "08", "09"]
   y-axis "ratio" 0 --> 6
   bar [4.11, 3.33, 5.44, 2.21, 3.17, 2.62, 3.48, 1.97, 4.98, 3.57]
@@ -197,7 +201,7 @@ Bars = wall-time ratio · line = credit ratio.
 | **08** Long-context Q&A | 5.0× | 0.34× | 40.7× | 6/6 · 6/6 |
 | **09** Voice rewrite | 3.6× | 1.23× | 5.4× | 9/9 · 9/9 |
 
-### Where the tokens go (equal effort)
+### Where the tokens go (both at `medium`)
 
 | Task | Astra input (cached) | Neon input (cached) | Astra output (reasoning) | Neon output (reasoning) |
 |---|---:|---:|---:|---:|
@@ -216,7 +220,7 @@ Input includes cached tokens. Credits are Copilot-reported (`totalNanoAiu / 1e9`
 
 ## Secondary: per-task settings
 
-Each task and model ran at one level, either `medium` or `high` (see the [settings key](#settings-key)): mainly Neon at `high` on the harder tasks, and both models at `high` on long-context Q&A. Use the equal-effort run for a like-for-like comparison.
+Each task and model ran at one level, either `medium` or `high` (see the [settings key](#settings-key)): mainly Neon at `high` on the harder tasks, and both models at `high` on long-context Q&A. The main comparison above keeps the same setting name for both models on every task.
 
 ### Wall time
 
