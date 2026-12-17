@@ -2,8 +2,9 @@
 
 > **Scope.** Two models, ten reconstructed tasks, two effort profiles, **one run per cell**.
 > Tasks are original reconstructions of publicly described work, not the blog post's fixtures
-> ([PROVENANCE](PROVENANCE.md)). Numbers come from `results.jsonl` of the two runs below;
-> per-session detail is in [RESULTS](RESULTS.md).
+> ([PROVENANCE](PROVENANCE.md)). Benchmark figures come from `results.jsonl` of the two runs
+> below; figures in the blog-comparison section labelled "Blog" are quoted from the original
+> post. Per-session detail is in [RESULTS](RESULTS.md).
 
 ## At a glance
 
