@@ -15,13 +15,24 @@ All rows: both models at their provider's `medium` setting, 10 tasks, one run ea
 | Measure | GPT-6.3 Astra | Gemini 4 Neon |
 |---|:---:|:---:|
 | Tasks passed | ✅ 10 of 10 | ✅ 10 of 10 |
-| Sessions using exactly the requested model and effort (no Auto, no BYOK) | 10 of 10 | 10 of 10 |
 | Tasks where it finished faster | **10 of 10** | 0 of 10 |
 | Tasks where it used fewer Copilot credits | 2 of 10 | **8 of 10** |
 | Total Copilot AI credits (10 tasks) | 575.4 | **405.4** (−29.5%) |
-| Total wall time (10 tasks) | **10m 27s** | 32m 42s |
-| Total reasoning tokens (10 tasks) | 593 | 76,004 |
+| Wall time, sum of 10 task sessions | **10m 27s** | 32m 42s |
+| Wall time per task, mean (range) | **1m 03s** (4.9s – 1m 51s) | 3m 16s (24.4s – 6m 35s) |
+| Input tokens, sum of 10 tasks | 854,595 | 1,756,222 |
+| ↳ of which cached input | 402,535 | 1,308,011 |
+| Output tokens, sum of 10 tasks | 39,566 | 167,537 |
+| ↳ of which reasoning | 593 | 76,004 |
 | Native video / audio input via Copilot | ❌ not offered | ❌ not offered |
+
+Cached input is counted within input tokens, and reasoning within output tokens. Evidence: on every one of the
+20 sessions, Copilot credits match the catalog prices applied to uncached input, cached input, cache writes and
+output, with no separate charge for reasoning (within 0.005 credits). Astra's input also includes 196,766
+cache-write tokens; Neon reported none.
+
+> **Limitation.** The tasks were short: each session took between 4.9 s and 6m 35s. Both models passed every
+> hidden check on every task, so this task set does not separate the two models on correctness.
 
 **Takeaways**
 
@@ -59,7 +70,7 @@ flowchart LR
 
 ## Run totals
 
-| Model | Tasks passed | Copilot AI credits | Wall time | Tool calls | Output tokens |
+| Model | Tasks passed | Copilot AI credits | Wall time, sum of 10 sessions | Tool calls | Output tokens |
 |---|:---:|---:|---:|---:|---:|
 | Astra | 10 of 10 | 575.4 | 10m 27s | 97 | 39,566 |
 | Neon | 10 of 10 | 405.4 | 32m 42s | 123 | 167,537 |
@@ -75,7 +86,7 @@ xychart-beta
 
 ```mermaid
 xychart-beta
-  title "Total wall time in minutes per model"
+  title "Wall time in minutes, sum of 10 task sessions"
   x-axis ["Astra", "Neon"]
   y-axis "minutes" 0 --> 40
   bar [10.4, 32.7]
