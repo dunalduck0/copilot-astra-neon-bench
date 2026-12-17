@@ -1,0 +1,20 @@
+{
+  "id": "06-mb02-bugfix-scheduler",
+  "order": 6,
+  "title": "Multi-file debugging with diff restraint: task scheduler",
+  "group": "model-bench",
+  "publicSource": {
+    "url": "https://flaviocopes.com/how-i-test-ai-models/",
+    "section": "02-bugfix-scheduler"
+  },
+  "reconstruction": "Original reconstruction written for this benchmark from the public description of the task (a small multi-file scheduling library with interacting bugs, 4 visible and 16 hidden tests, scored on correctness and diff restraint); it is not the author's fixture, code or tests.",
+  "mode": "agent",
+  "tools": "full",
+  "requires": ["node"],
+  "timeoutMinutes": 20,
+  "published": {
+    "gpt-6.3-astra": { "harness": "Codex CLI", "effort": "medium" },
+    "gemini-4-neon": { "harness": "Antigravity (agy)", "effort": "medium (also reported high)" }
+  },
+  "baselineShouldFail": true
+}

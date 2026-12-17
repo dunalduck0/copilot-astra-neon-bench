@@ -1,0 +1,17 @@
+{
+  "id": "09-mb05-voice-rewrite",
+  "order": 9,
+  "title": "Rewrite a draft post to remove 28 AI-writing tells while preserving code, links, table and numbers",
+  "group": "model-bench",
+  "publicSource": { "url": "https://flaviocopes.com/how-i-test-ai-models/", "section": "05-voice-rewrite" },
+  "reconstruction": "Original draft post and original tell-pattern checker (28 planted tells) built from the public description of the test and not from the author's fixture or voice checker.",
+  "mode": "chat",
+  "tools": "none",
+  "requires": [],
+  "timeoutMinutes": 10,
+  "published": {
+    "gpt-6.3-astra": { "harness": "OpenAI API", "effort": "medium" },
+    "gemini-4-neon": { "harness": "OpenRouter", "effort": "medium" }
+  },
+  "baselineShouldFail": true
+}

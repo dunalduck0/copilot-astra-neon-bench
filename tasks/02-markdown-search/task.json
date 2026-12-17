@@ -1,0 +1,20 @@
+{
+  "id": "02-markdown-search",
+  "order": 2,
+  "title": "Rewrite a slow Markdown blog search engine",
+  "group": "matchup",
+  "publicSource": {
+    "url": "https://flaviocopes.com/gpt-6-3-astra-vs-gemini-4-neon/",
+    "section": "Test 2: Rewriting a slow Markdown search engine"
+  },
+  "reconstruction": "Original reconstruction written for this benchmark from the public description of the task (replace a slow, buggy linear-scan Markdown search with a correct, ranked, fast in-memory index over a synthetic 1,000-post corpus); the corpus generator, starter, tests and thresholds are not the author's fixture.",
+  "mode": "agent",
+  "tools": "full",
+  "requires": ["node"],
+  "timeoutMinutes": 30,
+  "published": {
+    "gpt-6.3-astra": { "harness": "Codex CLI", "effort": "medium" },
+    "gemini-4-neon": { "harness": "Antigravity (agy)", "effort": "high" }
+  },
+  "baselineShouldFail": true
+}

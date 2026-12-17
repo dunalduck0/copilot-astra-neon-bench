@@ -1,0 +1,17 @@
+{
+  "id": "03-swift-rust-port",
+  "order": 3,
+  "title": "Port a Swift 6 library (ReleaseKit) to idiomatic, dependency-free Rust",
+  "group": "matchup",
+  "publicSource": { "url": "https://flaviocopes.com/gpt-6-3-astra-vs-gemini-4-neon/", "section": "Test 3: Porting a Swift 6 library to Rust" },
+  "reconstruction": "Original ReleaseKit Swift library, Rust API contract and hidden tests written from the post's public description of a Swift-to-Rust port with clippy and hidden-test grading; it is not the author's fixture.",
+  "mode": "agent",
+  "tools": "full",
+  "requires": ["cargo"],
+  "timeoutMinutes": 30,
+  "published": {
+    "gpt-6.3-astra": { "harness": "Codex CLI", "effort": "medium" },
+    "gemini-4-neon": { "harness": "Antigravity (agy)", "effort": "high" }
+  },
+  "baselineShouldFail": true
+}

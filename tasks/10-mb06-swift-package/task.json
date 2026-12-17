@@ -1,0 +1,17 @@
+{
+  "id": "10-mb06-swift-package",
+  "order": 10,
+  "title": "Finish and fix a Swift 6 package (ReleaseKit) under strict concurrency",
+  "group": "model-bench",
+  "publicSource": { "url": "https://flaviocopes.com/how-i-test-ai-models/", "section": "06-swift-package" },
+  "reconstruction": "Original incomplete ReleaseKit SwiftPM package, README spec and hidden XCTest suite written from the post's public description of a Swift 6 / Apple-idioms package task; it is not the author's fixture.",
+  "mode": "agent",
+  "tools": "full",
+  "requires": ["swift"],
+  "timeoutMinutes": 25,
+  "published": {
+    "gpt-6.3-astra": { "harness": "Codex CLI", "effort": "medium" },
+    "gemini-4-neon": { "harness": "Antigravity (agy)", "effort": "medium" }
+  },
+  "baselineShouldFail": true
+}

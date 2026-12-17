@@ -1,0 +1,20 @@
+{
+  "id": "05-drum-machine",
+  "order": 5,
+  "title": "Build a single-file browser drum machine (Web Audio)",
+  "group": "matchup",
+  "publicSource": {
+    "url": "https://flaviocopes.com/gpt-6-3-astra-vs-gemini-4-neon/",
+    "section": "Test 5: Building a browser drum machine"
+  },
+  "reconstruction": "Original spec, grader and reference written from the public one-paragraph description of the test (offline 16-step Web Audio drum machine); the author's actual prompt, fixture and demo were not used or viewed.",
+  "mode": "agent",
+  "tools": "full",
+  "requires": ["browser"],
+  "timeoutMinutes": 25,
+  "published": {
+    "gpt-6.3-astra": { "harness": "Codex CLI", "effort": "medium" },
+    "gemini-4-neon": { "harness": "Antigravity (agy)", "effort": "high" }
+  },
+  "baselineShouldFail": true
+}

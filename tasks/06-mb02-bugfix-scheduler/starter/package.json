@@ -1,0 +1,11 @@
+{
+  "name": "minute-scheduler",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiny timezone-free task scheduler",
+  "main": "src/scheduler.mjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "04-video-audio-bug",
+  "order": 4,
+  "title": "Catch a 400 ms glitch in a screen recording with audio (shared derived frames + WAV)",
+  "group": "matchup",
+  "publicSource": { "url": "https://flaviocopes.com/gpt-6-3-astra-vs-gemini-4-neon/", "section": "Test 4: Catching a 400ms bug in a video with audio" },
+  "reconstruction": "Original synthetic bug-report recording of a fictional pricing dashboard (generated frames and audio), built only from the public description of the test and not from the author's video.",
+  "capability": {
+    "nativeVideo": "unsupported-via-copilot",
+    "nativeAudio": "unsupported-via-copilot",
+    "mode": "shared-derived-frames+wav",
+    "note": "Through the Copilot SDK both models accept only image and PDF inputs, so neither can ingest MP4 or audio natively. Both receive the identical derived media instead: 70 PNG frames at 5 fps and a 16 kHz mono WAV, which they inspect with workspace tools. Scores therefore measure tool-assisted frame/audio analysis, not native video understanding, and are not comparable with the published native-video results."
+  },
+  "mode": "agent",
+  "tools": "full",
+  "requires": ["browser"],
+  "timeoutMinutes": 15,
+  "published": {
+    "gpt-6.3-astra": { "harness": "OpenAI API (native video_read)", "effort": "medium", "notes": "native video+audio" },
+    "gemini-4-neon": { "harness": "Gemini API", "effort": "medium", "notes": "native video, default 1 fps missed; fps 5 caught it" }
+  },
+  "build": "build.mjs",
+  "baselineShouldFail": true
+}

@@ -1,0 +1,29 @@
+node_modules/
+
+# Raw run output stays local/private by default: transcripts, answers, diffs,
+# usage receipts and quota snapshots. Publish curated summaries in docs/ instead.
+runs/
+results/
+*.jsonl
+!test/fixtures/*.jsonl
+
+# Generated fixtures (rebuild with `npm run build-fixtures`)
+tasks/*/generated/
+tasks/*/starter/generated/
+
+# Credentials and local overrides
+.env
+.env.*
+*.token
+bench.local.json
+.copilot-home/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Toolchain build output inside fixtures
+target/
+.build/

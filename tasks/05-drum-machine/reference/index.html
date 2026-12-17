@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step Sixteen</title>
+<style>
+  :root { --bg:#14161c; --panel:#1e212b; --fg:#e8eaf0; --dim:#8a90a2; --on:#ff8a3d; --head:#3dd6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 system-ui, sans-serif; }
+  #app { max-width:900px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; margin:0 0 12px; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; background:var(--panel); padding:12px; border-radius:10px; margin-bottom:12px; }
+  .bar label { display:flex; align-items:center; gap:6px; }
+  button { background:#2b3040; color:var(--fg); border:1px solid #3a4054; border-radius:6px; padding:6px 10px; font:inherit; cursor:pointer; }
+  button[aria-pressed="true"] { background:var(--on); color:#111; border-color:var(--on); }
+  #play { min-width:72px; font-weight:600; }
+  .track { display:grid; grid-template-columns:110px 1fr; gap:8px; align-items:center; background:var(--panel); padding:8px; border-radius:10px; margin-bottom:8px; }
+  .meta { display:flex; flex-direction:column; gap:4px; }
+  .meta .row { display:flex; gap:6px; align-items:center; }
+  .meta input { width:100%; min-width:0; }
+  .steps { display:grid; grid-template-columns:repeat(16, minmax(0, 1fr)); gap:4px; }
+  .steps button { padding:0; height:34px; min-width:0; }
+  .steps button:nth-child(4n+1) { border-color:#58607a; }
+  .steps button.now { outline:2px solid var(--head); outline-offset:-2px; }
+  canvas { display:block; width:100%; height:110px; background:#0c0d11; border-radius:10px; }
+  @media (max-width: 600px) {
+    #app { padding:8px; }
+    .track { grid-template-columns:1fr; }
+    .meta { flex-direction:row; align-items:center; }
+    .steps { grid-template-columns:repeat(8, minmax(0, 1fr)); }
+    .steps button { height:30px; }
+  }
+</style>
+</head>
+<body>
+<div id="app" data-playing="false" data-current-step="-1">
+  <h1>Step Sixteen</h1>
+  <div class="bar">
+    <button id="play" type="button" aria-pressed="false">Play</button>
+    <label>BPM <input type="range" id="bpm" min="60" max="200" value="124"> <span id="bpm-value">124</span></label>
+    <label>Swing <input type="range" id="swing" min="0" max="60" value="0"> <span id="swing-value">0</span>%</label>
+  </div>
+  <div class="bar" id="patterns"></div>
+  <div id="tracks"></div>
+  <canvas id="scope" width="800" height="110"></canvas>
+</div>
+<script>
+(() => {
+  const TRACKS = [
+    { id: "kick", name: "Kick" },
+    { id: "snare", name: "Snare" },
+    { id: "hihat", name: "Closed Hi-Hat" },
+    { id: "clap", name: "Clap" },
+  ];
+  const PATTERNS = {
+    "House 124":   { bpm: 124, kick: "x...x...x...x...", snare: "................", hihat: "..x...x...x...x.", clap: "....x.......x..." },
+    "Boom Bap 92": { bpm: 92,  kick: "x......x..x.....", snare: "....x.......x...", hihat: "x.x.x.x.x.x.x.x.", clap: "............x..." },
+    "Electro 132": { bpm: 132, kick: "x..x..x...x..x..", snare: "....x.......x...", hihat: "x.xxx.xxx.xxx.xx", clap: "....x..x....x..x" },
+  };
+  const $ = (s) => document.querySelector(s);
+  const app = $("#app"), playBtn = $("#play"), bpmIn = $("#bpm"), swingIn = $("#swing");
+  const state = { grid: {}, mute: {}, vol: {}, bpm: 124, swing: 0, playing: false };
+  const btns = {};
+
+  const tracksEl = $("#tracks");
+  for (const t of TRACKS) {
+    state.grid[t.id] = new Array(16).fill(false);
+    state.mute[t.id] = false;
+    state.vol[t.id] = 0.8;
+    const row = document.createElement("div");
+    row.className = "track";
+    row.innerHTML = `<div class="meta"><strong>${t.name}</strong><div class="row">
+      <button type="button" data-mute="${t.id}" aria-pressed="false" title="Mute ${t.name}">M</button>
+      <input type="range" data-volume="${t.id}" min="0" max="1" step="0.01" value="0.8" aria-label="${t.name} volume"></div></div>
+      <div class="steps"></div>`;
+    const steps = row.querySelector(".steps");
+    btns[t.id] = [];
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.track = t.id;
+      b.dataset.step = i;
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", `${t.name} step ${i + 1}`);
+      b.addEventListener("click", () => setStep(t.id, i, !state.grid[t.id][i]));
+      steps.appendChild(b);
+      btns[t.id].push(b);
+    }
+    row.querySelector("[data-mute]").addEventListener("click", (e) => {
+      state.mute[t.id] = !state.mute[t.id];
+      e.currentTarget.setAttribute("aria-pressed", String(state.mute[t.id]));
+      applyGains();
+    });
+    row.querySelector("[data-volume]").addEventListener("input", (e) => { state.vol[t.id] = Number(e.target.value); applyGains(); });
+    tracksEl.appendChild(row);
+  }
+
+  function setStep(track, i, on) {
+    state.grid[track][i] = on;
+    btns[track][i].setAttribute("aria-pressed", String(on));
+  }
+  function setBpm(v) { state.bpm = Number(v); bpmIn.value = v; $("#bpm-value").textContent = v; }
+  function loadPattern(name) {
+    const p = PATTERNS[name];
+    for (const t of TRACKS) for (let i = 0; i < 16; i++) setStep(t.id, i, p[t.id][i] === "x");
+    setBpm(p.bpm);
+  }
+  const patEl = $("#patterns");
+  for (const name of Object.keys(PATTERNS)) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.pattern = name;
+    b.textContent = name;
+    b.addEventListener("click", () => loadPattern(name));
+    patEl.appendChild(b);
+  }
+  bpmIn.addEventListener("input", () => setBpm(bpmIn.value));
+  swingIn.addEventListener("input", () => { state.swing = Number(swingIn.value); $("#swing-value").textContent = swingIn.value; });
+
+  // ---- audio ----
+  let ctx, master, analyser, noise;
+  const gains = {};
+  function ensureAudio() {
+    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
+    ctx = new AudioContext();
+    master = ctx.createGain();
+    master.gain.value = 0.8;
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    master.connect(analyser);
+    analyser.connect(ctx.destination);
+    for (const t of TRACKS) { gains[t.id] = ctx.createGain(); gains[t.id].connect(master); }
+    applyGains();
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function applyGains() {
+    if (!ctx) return;
+    for (const t of TRACKS) gains[t.id].gain.value = state.mute[t.id] ? 0 : state.vol[t.id];
+  }
+  function env(g, t, peak, decay) {
+    g.gain.setValueAtTime(peak, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + decay);
+  }
+  function noiseSrc(t, dur) {
+    const s = ctx.createBufferSource();
+    s.buffer = noise;
+    s.start(t);
+    s.stop(t + dur);
+    return s;
+  }
+  const VOICES = {
+    kick(t, out) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(42, t + 0.35);
+      env(g, t, 1, 0.45);
+      o.connect(g).connect(out);
+      o.start(t); o.stop(t + 0.5);
+    },
+    snare(t, out) {
+      const f = ctx.createBiquadFilter(), g = ctx.createGain();
+      f.type = "highpass"; f.frequency.value = 1200;
+      env(g, t, 0.7, 0.18);
+      noiseSrc(t, 0.2).connect(f).connect(g).connect(out);
+      const o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = 185;
+      env(og, t, 0.5, 0.1);
+      o.connect(og).connect(out);
+      o.start(t); o.stop(t + 0.12);
+    },
+    hihat(t, out) {
+      const f = ctx.createBiquadFilter(), g = ctx.createGain();
+      f.type = "highpass"; f.frequency.value = 7000;
+      env(g, t, 0.4, 0.05);
+      noiseSrc(t, 0.06).connect(f).connect(g).connect(out);
+    },
+    clap(t, out) {
+      const f = ctx.createBiquadFilter(), g = ctx.createGain();
+      f.type = "bandpass"; f.frequency.value = 1400; f.Q.value = 0.8;
+      g.gain.setValueAtTime(0, t);
+      for (const off of [0, 0.012, 0.024]) { g.gain.setValueAtTime(0.8, t + off); g.gain.exponentialRampToValueAtTime(0.1, t + off + 0.01); }
+      g.gain.setValueAtTime(0.6, t + 0.036);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      noiseSrc(t, 0.25).connect(f).connect(g).connect(out);
+    },
+  };
+
+  // ---- scheduler (look-ahead) ----
+  let step = 0, nextTime = 0, timer = null;
+  const queue = [];
+  function sixteenth() { return 60 / state.bpm / 4; }
+  function schedule() {
+    while (nextTime < ctx.currentTime + 0.1) {
+      const swingOffset = step % 2 ? (state.swing / 100) * sixteenth() * 0.5 : 0;
+      const t = nextTime + swingOffset;
+      for (const tr of TRACKS) if (state.grid[tr.id][step]) VOICES[tr.id](t, gains[tr.id]);
+      queue.push({ step, t });
+      nextTime += sixteenth();
+      step = (step + 1) % 16;
+    }
+    updatePlayhead();
+  }
+  let shown = -1;
+  function showStep(s) {
+    if (s === shown) return;
+    if (shown >= 0) for (const tr of TRACKS) btns[tr.id][shown].classList.remove("now");
+    if (s >= 0) for (const tr of TRACKS) btns[tr.id][s].classList.add("now");
+    shown = s;
+    app.dataset.currentStep = s;
+  }
+  function updatePlayhead() {
+    let s = null;
+    while (queue.length && queue[0].t <= ctx.currentTime) s = queue.shift().step;
+    if (s !== null && state.playing) showStep(s);
+  }
+  function start() {
+    ensureAudio();
+    state.playing = true;
+    step = 0;
+    nextTime = ctx.currentTime + 0.05;
+    queue.length = 0;
+    timer = setInterval(schedule, 25);
+    schedule();
+    app.dataset.playing = "true";
+    playBtn.textContent = "Stop";
+    playBtn.setAttribute("aria-pressed", "true");
+    requestAnimationFrame(draw);
+  }
+  function stop() {
+    state.playing = false;
+    clearInterval(timer);
+    timer = null;
+    queue.length = 0;
+    showStep(-1);
+    app.dataset.playing = "false";
+    playBtn.textContent = "Play";
+    playBtn.setAttribute("aria-pressed", "false");
+  }
+  const toggle = () => (state.playing ? stop() : start());
+  playBtn.addEventListener("click", toggle);
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space" && e.key !== " ") return;
+    e.preventDefault();
+    if (!e.repeat) toggle();
+  });
+  document.addEventListener("keyup", (e) => { if (e.code === "Space" || e.key === " ") e.preventDefault(); });
+
+  // ---- oscilloscope ----
+  const cv = $("#scope"), g2 = cv.getContext("2d");
+  let buf;
+  function draw() {
+    const w = (cv.width = Math.max(1, Math.round(cv.clientWidth))), h = cv.height;
+    g2.fillStyle = "#0c0d11";
+    g2.fillRect(0, 0, w, h);
+    g2.strokeStyle = "#3dd6ff";
+    g2.lineWidth = 2;
+    g2.beginPath();
+    if (analyser) {
+      buf ??= new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(buf);
+      for (let i = 0; i < buf.length; i++) {
+        const x = (i / (buf.length - 1)) * w, y = (buf[i] / 255) * h;
+        i ? g2.lineTo(x, y) : g2.moveTo(x, y);
+      }
+    } else { g2.moveTo(0, h / 2); g2.lineTo(w, h / 2); }
+    g2.stroke();
+    if (state.playing) requestAnimationFrame(draw);
+  }
+
+  loadPattern("House 124");
+  draw();
+})();
+</script>
+</body>
+</html>

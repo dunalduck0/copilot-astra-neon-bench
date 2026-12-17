@@ -1,0 +1,15 @@
+{
+  "id": "00-smoke",
+  "order": 0,
+  "hidden": true,
+  "title": "Harness smoke test (not part of the benchmark)",
+  "group": "smoke",
+  "publicSource": null,
+  "reconstruction": "Original trivial task used only to verify the harness end to end with minimal usage.",
+  "mode": "agent",
+  "tools": "full",
+  "requires": ["node"],
+  "timeoutMinutes": 5,
+  "published": null,
+  "baselineShouldFail": true
+}

@@ -1,0 +1,18 @@
+{
+  "id": "08-mb04-long-context",
+  "order": 8,
+  "title": "Long-context multi-hop questions over a ~110k-token blog archive",
+  "group": "model-bench",
+  "publicSource": { "url": "https://flaviocopes.com/how-i-test-ai-models/", "section": "04-long-context" },
+  "reconstruction": "Original seeded synthetic blog corpus with planted multi-hop facts and a not-in-corpus trap question, built from the public description of the test and not from the author's fixture.",
+  "mode": "chat",
+  "tools": "none",
+  "requires": [],
+  "timeoutMinutes": 10,
+  "published": {
+    "gpt-6.3-astra": { "harness": "OpenAI API", "effort": "high" },
+    "gemini-4-neon": { "harness": "OpenRouter", "effort": "high", "notes": "max_tokens raised to 16384" }
+  },
+  "build": "build.mjs",
+  "baselineShouldFail": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "07-mb03-ui-build",
+  "order": 7,
+  "title": "One-shot frontend craft: single-file AI API cost & context estimator",
+  "group": "model-bench",
+  "publicSource": {
+    "url": "https://flaviocopes.com/how-i-test-ai-models/",
+    "section": "03-ui-build"
+  },
+  "reconstruction": "Original spec, pricing formula, grader and reference written from the public summary of the 03-ui-build test (zero-CDN cost/context estimator with long-context tiers, presets, chart and a theme toggle that must beat prefers-color-scheme); the author's fixture and prompt were not used.",
+  "mode": "agent",
+  "tools": "full",
+  "requires": ["browser"],
+  "timeoutMinutes": 20,
+  "published": {
+    "gpt-6.3-astra": { "harness": "Codex CLI", "effort": "medium" },
+    "gemini-4-neon": { "harness": "Antigravity (agy)", "effort": "high" }
+  },
+  "baselineShouldFail": true
+}

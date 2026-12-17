@@ -1,0 +1,29 @@
+{
+  "$comment": "Benchmark configuration. Override locally with bench.local.json (gitignored).",
+  "models": ["gpt-6.3-astra", "gemini-4-neon"],
+  "profiles": {
+    "equal-medium": {
+      "description": "Controlled run: both models at the same reasoning effort through the same Copilot SDK harness.",
+      "effort": { "gpt-6.3-astra": "medium", "gemini-4-neon": "medium" }
+    },
+    "equal-high": {
+      "description": "Controlled run: both models at high effort.",
+      "effort": { "gpt-6.3-astra": "high", "gemini-4-neon": "high" }
+    },
+    "published-effort": {
+      "description": "Per-task efforts copied from the public post's reported settings (task.json 'published'). Harness is still Copilot, not Codex/Antigravity.",
+      "effort": "published"
+    }
+  },
+  "defaultProfile": "equal-medium",
+  "budget": {
+    "$comment": "AI credits as reported by Copilot (copilotUsage.totalNanoAiu / 1e9). null = no cap. The CLI refuses a live run without explicit caps unless --yes is combined with --max-credits-total and --max-credits-per-run.",
+    "maxCreditsPerRun": null,
+    "maxCreditsTotal": null
+  },
+  "toolchains": {
+    "$comment": "cargoBin defaults to ~/.cargo/bin. swiftWsl lets Windows hosts use a Swift toolchain installed inside WSL.",
+    "swiftWsl": null
+  },
+  "order": "alternate"
+}

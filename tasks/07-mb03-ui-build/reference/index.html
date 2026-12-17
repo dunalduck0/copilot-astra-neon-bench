@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Tally — AI API cost &amp; context estimator</title>
+<style>
+  :root {
+    --bg:#f5f6f8; --card:#ffffff; --fg:#1b1f27; --dim:#5d6573; --line:#dde1e8; --accent:#4f5bd5; --warn:#c2410c; --bar2:#94a3b8; --bar3:#14b8a6;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg:#0f1218; --card:#181c25; --fg:#e7eaf0; --dim:#9aa3b2; --line:#2a303d; --accent:#8b95ff; --warn:#fb923c; --bar2:#64748b; --bar3:#2dd4bf;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#0f1218; --card:#181c25; --fg:#e7eaf0; --dim:#9aa3b2; --line:#2a303d; --accent:#8b95ff; --warn:#fb923c; --bar2:#64748b; --bar3:#2dd4bf;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; max-width:1040px; margin:0 auto; padding:20px 16px 8px; }
+  h1 { font-size:22px; margin:0; }
+  header p { margin:2px 0 0; color:var(--dim); font-size:13px; }
+  main { max-width:1040px; margin:0 auto; padding:8px 16px 32px; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
+  h2 { font-size:15px; margin:0 0 12px; }
+  .fields { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px 12px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--dim); }
+  input { font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 9px; width:100%; min-width:0; }
+  button { font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .kpis { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  .kpi { border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .kpi span { display:block; font-size:12px; color:var(--dim); }
+  .kpi strong { font-size:20px; overflow-wrap:anywhere; }
+  #tier[data-value="1"], #tier[data-value="2"] { color:var(--warn); }
+  #chart { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+  .row { display:grid; grid-template-columns:110px minmax(0, 1fr) 90px; gap:8px; align-items:center; font-size:13px; }
+  .track { background:var(--bg); border-radius:6px; height:18px; overflow:hidden; }
+  .fill { height:100%; border-radius:6px; background:var(--accent); min-width:2px; transition:width .2s; }
+  .row:nth-child(2) .fill { background:var(--bar2); }
+  .row:nth-child(3) .fill { background:var(--bar3); }
+  .row b { text-align:right; font-weight:600; }
+  @media (max-width: 700px) {
+    main { grid-template-columns:minmax(0, 1fr); }
+    header { padding-top:14px; }
+    .row { grid-template-columns:80px minmax(0, 1fr) 76px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Token Tally</h1>
+    <p>What will your AI API usage cost — and when does a subscription win?</p>
+  </div>
+  <button id="theme-toggle" type="button">Dark mode</button>
+</header>
+<main>
+  <section class="card">
+    <h2>Usage presets</h2>
+    <div class="presets">
+      <button type="button" data-preset="Chat assistant">Chat assistant</button>
+      <button type="button" data-preset="Coding agent">Coding agent</button>
+      <button type="button" data-preset="Long doc / 300k">Long doc / 300k</button>
+    </div>
+    <h2>Pricing (USD per 1M tokens)</h2>
+    <div class="fields">
+      <label>Input<input id="price-input" type="number" min="0" step="0.01" value="2.50"></label>
+      <label>Cached input<input id="price-cached" type="number" min="0" step="0.01" value="0.25"></label>
+      <label>Output<input id="price-output" type="number" min="0" step="0.01" value="10"></label>
+    </div>
+    <h2 style="margin-top:16px">Usage</h2>
+    <div class="fields">
+      <label>Prompt tokens / request<input id="prompt-tokens" type="number" min="0" step="1" value="8000"></label>
+      <label>Cached share (%)<input id="cached-pct" type="number" min="0" max="100" step="1" value="30"></label>
+      <label>Output tokens / request<input id="output-tokens" type="number" min="0" step="1" value="800"></label>
+      <label>Requests / day<input id="requests-per-day" type="number" min="0" step="1" value="100"></label>
+      <label>Days / month<input id="days-per-month" type="number" min="0" max="31" step="1" value="30"></label>
+      <label>Subscription (USD / month)<input id="subscription" type="number" min="0" step="1" value="20"></label>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Estimate</h2>
+    <div class="kpis">
+      <div class="kpi"><span>Per request</span><strong id="cost-per-request" data-value="0">–</strong></div>
+      <div class="kpi"><span>Per month</span><strong id="cost-monthly" data-value="0">–</strong></div>
+      <div class="kpi"><span>Subscription breakeven</span><strong id="breakeven" data-value="0">–</strong></div>
+      <div class="kpi"><span>Context tier</span><strong id="tier" data-value="0">–</strong></div>
+    </div>
+    <h2 style="margin-top:18px">Monthly cost by scenario</h2>
+    <div id="chart" role="img" aria-label="Monthly cost comparison"></div>
+  </section>
+</main>
+<script>
+(() => {
+  const ids = ["price-input", "price-cached", "price-output", "prompt-tokens", "cached-pct", "output-tokens", "requests-per-day", "days-per-month", "subscription"];
+  const el = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
+  const num = (id) => { const v = parseFloat(el[id].value); return Number.isFinite(v) ? v : 0; };
+  const usd = (v) => !Number.isFinite(v) ? "–" : v < 1 ? "$" + v.toFixed(4) : "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const TIER_TEXT = ["Standard (≤100k)", "Long context ×1.25 input", "Extra-long ×2 input, ×1.5 output"];
+
+  function tierOf(P) { return P > 272000 ? 2 : P > 100000 ? 1 : 0; }
+  function perRequest(v) {
+    const t = tierOf(v.P);
+    const inMult = [1, 1.25, 2][t], outMult = [1, 1, 1.5][t];
+    const cached = v.P * v.c;
+    const input = ((v.P - cached) * v.pin + cached * v.pc) / 1e6 * inMult;
+    return input + (v.O * v.pout) / 1e6 * outMult;
+  }
+  function setOut(id, value, text) {
+    const o = document.getElementById(id);
+    o.dataset.value = String(value);
+    o.textContent = text;
+  }
+  function render() {
+    const v = { pin: num("price-input"), pc: num("price-cached"), pout: num("price-output"), P: num("prompt-tokens"), c: Math.min(100, Math.max(0, num("cached-pct"))) / 100, O: num("output-tokens") };
+    const monthlyReq = num("requests-per-day") * num("days-per-month");
+    const sub = num("subscription");
+    const per = perRequest(v);
+    const monthly = per * monthlyReq;
+    const be = per > 0 ? sub / per : Infinity;
+    const tier = tierOf(v.P);
+    setOut("cost-per-request", per, usd(per));
+    setOut("cost-monthly", monthly, usd(monthly));
+    setOut("breakeven", be, Number.isFinite(be) ? Math.floor(be).toLocaleString("en-US") + " req/mo" : "never");
+    setOut("tier", tier, TIER_TEXT[tier]);
+    const scenarios = [
+      ["current", "Current", monthly],
+      ["no-cache", "No caching", perRequest({ ...v, c: 0 }) * monthlyReq],
+      ["subscription", "Subscription", sub],
+    ];
+    const max = Math.max(...scenarios.map((s) => s[2]), 1e-9);
+    const chart = document.getElementById("chart");
+    chart.replaceChildren(...scenarios.map(([key, label, val]) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<span></span><div class="track"><div class="fill"></div></div><b></b>`;
+      row.children[0].textContent = label;
+      row.children[2].textContent = usd(val);
+      const fill = row.querySelector(".fill");
+      fill.dataset.bar = key;
+      fill.dataset.value = String(val);
+      fill.style.width = (val / max) * 100 + "%";
+      fill.title = `${label}: ${usd(val)}`;
+      return row;
+    }));
+  }
+
+  const PRESETS = {
+    "Chat assistant": { "prompt-tokens": 3000, "cached-pct": 20, "output-tokens": 600, "requests-per-day": 200, "days-per-month": 30 },
+    "Coding agent": { "prompt-tokens": 60000, "cached-pct": 70, "output-tokens": 2500, "requests-per-day": 120, "days-per-month": 22 },
+    "Long doc / 300k": { "prompt-tokens": 300000, "cached-pct": 0, "output-tokens": 4000, "requests-per-day": 10, "days-per-month": 22 },
+  };
+  document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
+    for (const [id, val] of Object.entries(PRESETS[b.dataset.preset])) el[id].value = val;
+    render();
+  }));
+  for (const id of ids) el[id].addEventListener("input", render);
+
+  // Theme: explicit choice (data-theme) overrides prefers-color-scheme both ways.
+  const root = document.documentElement, toggle = document.getElementById("theme-toggle");
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  const store = { get() { try { return localStorage.getItem("token-tally-theme"); } catch { return null; } }, set(v) { try { localStorage.setItem("token-tally-theme", v); } catch {} } };
+  const current = () => root.dataset.theme || (mq.matches ? "dark" : "light");
+  const syncLabel = () => { toggle.textContent = current() === "dark" ? "Light mode" : "Dark mode"; };
+  const saved = store.get();
+  if (saved === "dark" || saved === "light") root.dataset.theme = saved;
+  toggle.addEventListener("click", () => {
+    const next = current() === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    store.set(next);
+    syncLabel();
+  });
+  mq.addEventListener("change", syncLabel);
+  syncLabel();
+  render();
+})();
+</script>
+</body>
+</html>

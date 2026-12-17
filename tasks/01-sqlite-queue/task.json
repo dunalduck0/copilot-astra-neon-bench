@@ -1,0 +1,20 @@
+{
+  "id": "01-sqlite-queue",
+  "order": 1,
+  "title": "Fix a buggy SQLite webhook job queue",
+  "group": "matchup",
+  "publicSource": {
+    "url": "https://flaviocopes.com/gpt-6-3-astra-vs-gemini-4-neon/",
+    "section": "Test 1: Fixing a buggy SQLite job queue"
+  },
+  "reconstruction": "Original reconstruction written for this benchmark from the public description of the task (a three-file node:sqlite webhook queue with per-tenant dedup, lease recovery, stale-write fencing, retry/backoff and worker concurrency bugs); it is not the author's fixture, code or tests.",
+  "mode": "agent",
+  "tools": "full",
+  "requires": ["node"],
+  "timeoutMinutes": 25,
+  "published": {
+    "gpt-6.3-astra": { "harness": "Codex CLI", "effort": "medium" },
+    "gemini-4-neon": { "harness": "Antigravity (agy)", "effort": "high" }
+  },
+  "baselineShouldFail": true
+}
