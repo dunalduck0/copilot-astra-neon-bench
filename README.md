@@ -20,7 +20,8 @@ and [How I test AI models](https://flaviocopes.com/how-i-test-ai-models/).
   video task runs in a labelled shared-derived mode (frames + WAV). See
   [docs/CAPABILITIES.md](docs/CAPABILITIES.md).
 
-Results from runs on the maintainer's machine: [docs/RESULTS.md](docs/RESULTS.md).
+**Report:** [docs/REPORT.md](docs/REPORT.md) has charts, per-task comparisons and a side-by-side
+with the original blog post. Raw per-session tables are in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Tasks
 
