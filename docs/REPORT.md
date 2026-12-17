@@ -21,13 +21,13 @@
 |---|:---:|:---:|
 | Tasks passed (both runs) | ✅ 20 / 20 | ✅ 20 / 20 |
 | Valid sessions (exact model + effort, no Auto/BYOK) | 20 / 20 | 20 / 20 |
-| Faster on | **10 / 10 tasks** (both runs) | 0 / 10 |
-| Tasks with lower credit usage — **equal effort (main)** | 2 / 10 tasks | **8 / 10 tasks** |
-| Tasks with lower credit usage — per-task settings | 5 / 10 tasks | 5 / 10 tasks |
+| Faster on — both runs | **10 of 10 tasks** | 0 of 10 tasks |
+| Used fewer Copilot credits on — **equal effort (main)** | 2 of 10 tasks | **8 of 10 tasks** |
+| Used fewer Copilot credits on — per-task settings | 5 of 10 tasks | 5 of 10 tasks |
 | Native video / audio input via Copilot | ❌ not offered | ❌ not offered |
 
-The "Tasks with lower credit usage" rows **count tasks**, not credits: on each task, the model that
-used fewer credits gets one point. Neither model used zero credits on any task. A 5–5 count can still
+Read each row as "[model] was faster on / used fewer Copilot credits on X of 10 tasks than the other
+model". These rows **count tasks**, not credits. Neither model used zero credits on any task. A 5–5 count can still
 come with different totals, because the tasks one model wins can cost more than the ones the other wins.
 
 **Total Copilot AI credits** (difference = Neon − Astra, with Astra as the baseline)
