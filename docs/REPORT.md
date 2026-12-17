@@ -22,7 +22,7 @@
 | Tasks passed (both runs) | ✅ 20 / 20 | ✅ 20 / 20 |
 | Valid sessions (exact model + effort, no Auto/BYOK) | 20 / 20 | 20 / 20 |
 | Faster on — both runs | **10 of 10 tasks** | 0 of 10 tasks |
-| Used fewer Copilot credits on — **equal effort (main)** | 2 of 10 tasks | **8 of 10 tasks** |
+| Used fewer Copilot credits on — equal effort | 2 of 10 tasks | **8 of 10 tasks** |
 | Used fewer Copilot credits on — per-task settings | 5 of 10 tasks | 5 of 10 tasks |
 | Native video / audio input via Copilot | ❌ not offered | ❌ not offered |
 
