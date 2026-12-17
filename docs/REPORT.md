@@ -366,8 +366,7 @@ fixtures all differ.
 ```powershell
 npm ci
 node src/cli.mjs preflight
-node src/cli.mjs run --yes --profile equal-medium --max-credits-per-run 800 --max-credits-total 5000      # equal effort (main)
-node src/cli.mjs run --yes --profile published-effort --max-credits-per-run 800 --max-credits-total 4000  # blog-inspired settings
+node src/cli.mjs run --yes --profile equal-medium --max-credits-per-run 800 --max-credits-total 5000
 node src/cli.mjs report runs\<run-id>
 ```
 
