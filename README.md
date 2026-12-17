@@ -62,7 +62,7 @@ node src/cli.mjs run --yes --tasks 01-sqlite-queue,09-mb05-voice-rewrite --repea
 node src/cli.mjs report                      # Markdown scoreboard for the latest run
 ```
 
-Profiles (`bench.config.json`): `equal-medium` (default; same setting name, `medium`, for both models), `equal-high`,
+Profiles (`bench.config.json`): `medium` (default; both models ran at `medium`), `high` (both models ran at `high`),
 `published-effort` (per-task efforts as reported by the post; still the Copilot harness).
 `--effort` forces one effort for every model; unsupported efforts are refused, not
 downgraded.

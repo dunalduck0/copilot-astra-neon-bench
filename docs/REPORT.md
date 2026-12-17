@@ -2,11 +2,10 @@
 
 > **Scope.** Two models, ten tasks, one run in which both models used the `medium` effort setting,
 > **one run per task and model**. Tasks are original fixtures ([PROVENANCE](PROVENANCE.md)). All figures come
-> from `results.jsonl` of that run (runner profile ID `equal-medium`). Per-session detail is in [RESULTS](RESULTS.md).
+> from `results.jsonl` of that run. Per-session detail is in [RESULTS](RESULTS.md).
 
-> **Same name, not same effort.** These are observed results with each model at its provider's own `medium`
-> setting, not a controlled comparison: effort settings can't be verified to correspond across providers. The
-> shared label does not imply the same amount of reasoning, compute, token use or cost. Measured at `medium` across all ten tasks,
+> **Both models ran at `medium`.** Each provider defines its own `medium`, so the shared name does not imply
+> the same amount of reasoning, compute, token use or cost. Measured at `medium` across all ten tasks,
 > Astra reported **593** reasoning tokens in total and Neon **76,004**.
 
 ## At a glance
@@ -191,7 +190,7 @@ API-list-price estimates per session: [RESULTS](RESULTS.md).
 ```powershell
 npm ci
 node src/cli.mjs preflight
-node src/cli.mjs run --yes --profile equal-medium --max-credits-per-run 800 --max-credits-total 5000
+node src/cli.mjs run --yes --profile medium --max-credits-per-run 800 --max-credits-total 5000
 node src/cli.mjs report runs\<run-id>
 ```
 

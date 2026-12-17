@@ -4,6 +4,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { REPO_ROOT } from "./tasks.mjs";
+import { canonicalProfile } from "./runner.mjs";
 
 const fmt = {
   s: (ms) => (ms == null ? "n/a" : `${(ms / 1000).toFixed(1)}s`),
@@ -47,7 +48,7 @@ export async function report({ runDir } = {}) {
   out.push(`# Run ${manifest?.runId ?? path.basename(dir)}`);
   if (manifest) {
     out.push("");
-    out.push(`Harness: GitHub Copilot SDK ${manifest.sdkVersion} · profile \`${manifest.profile}\` · bench commit \`${manifest.benchRepo?.commit?.slice(0, 12) ?? "?"}\`${manifest.benchRepo?.dirty ? " (dirty)" : ""} · ${manifest.host.platform}/${manifest.host.arch}, ${manifest.host.cpuModel}`);
+    out.push(`Harness: GitHub Copilot SDK ${manifest.sdkVersion} · profile \`${canonicalProfile(manifest.profile)}\` · bench commit \`${manifest.benchRepo?.commit?.slice(0, 12) ?? "?"}\`${manifest.benchRepo?.dirty ? " (dirty)" : ""} · ${manifest.host.platform}/${manifest.host.arch}, ${manifest.host.cpuModel}`);
   }
   out.push("");
   out.push("| Task | Model | Effort | Result | Wall time | Input tok (cached) | Output tok (reasoning) | Copilot AI credits | API-equiv. est. | Tool calls | Valid |");

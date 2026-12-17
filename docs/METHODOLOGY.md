@@ -7,14 +7,14 @@ Two explicit Copilot model IDs, `gpt-6.3-astra` and `gemini-4-neon`, run through
 (pinned in `package.json`). The public post ran each model in its vendor's own
 tooling (Codex CLI for Astra, Antigravity for Neon) and vendor APIs/OpenRouter for the
 API tasks. This repo does **not** reproduce those harnesses; it answers a different,
-narrower question: *how do the two models compare when everything except the model is
-held constant inside Copilot?*
+narrower question: *how do the two models compare when both run through the same Copilot
+harness, with the same prompts, starter files, tools and graders?*
 
 | Aspect | Public post (reported) | This repo |
 |---|---|---|
 | Agent harness | Codex CLI (Astra), Antigravity `agy` (Neon) | Copilot runtime via Copilot SDK, identical for both |
 | API tasks (04, 05, video) | OpenAI Responses API, Gemini API, OpenRouter | Same Copilot session, no tools (`chat` mode) |
-| Effort | Astra `medium`; Neon `high` (hard tasks) or `medium` | Controlled: same effort for both (`equal-medium` default); optional `published-effort` profile copies the post's per-task settings |
+| Effort | Astra `medium`; Neon `high` (hard tasks) or `medium` | Both models ran at `medium` (default profile `medium`); optional `published-effort` profile copies the post's per-task settings |
 | Fixtures | Author's private fixtures | Original reconstructions (see PROVENANCE.md) |
 | Cost | API-equivalent USD | Copilot-reported AI credits (actual) + optional API-equivalent estimate |
 | Video/audio | Native MP4 + audio | Native input unsupported via Copilot; shared-derived frames + WAV (see CAPABILITIES.md) |

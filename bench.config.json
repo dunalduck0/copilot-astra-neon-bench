@@ -2,12 +2,12 @@
   "$comment": "Benchmark configuration. Override locally with bench.local.json (gitignored).",
   "models": ["gpt-6.3-astra", "gemini-4-neon"],
   "profiles": {
-    "equal-medium": {
-      "description": "Controlled run: both models at the same reasoning effort through the same Copilot SDK harness.",
+    "medium": {
+      "description": "Both models ran at medium.",
       "effort": { "gpt-6.3-astra": "medium", "gemini-4-neon": "medium" }
     },
-    "equal-high": {
-      "description": "Controlled run: both models at high effort.",
+    "high": {
+      "description": "Both models ran at high.",
       "effort": { "gpt-6.3-astra": "high", "gemini-4-neon": "high" }
     },
     "published-effort": {
@@ -15,7 +15,7 @@
       "effort": "published"
     }
   },
-  "defaultProfile": "equal-medium",
+  "defaultProfile": "medium",
   "budget": {
     "$comment": "AI credits as reported by Copilot (copilotUsage.totalNanoAiu / 1e9). null = no cap. The CLI refuses a live run without explicit caps unless --yes is combined with --max-credits-total and --max-credits-per-run.",
     "maxCreditsPerRun": null,

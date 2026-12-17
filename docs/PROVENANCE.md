@@ -37,6 +37,6 @@ reconstruction written for this repository from the public descriptions only. Th
 ## Published settings vs this repo
 
 Each `task.json` records the harness and effort the post reported for that task under
-`published`. They are informational. The default profile (`equal-medium`) runs both
-models at the same effort in the same Copilot harness; the `published-effort` profile
+`published`. They are informational. The default profile (`medium`) runs both
+models at `medium` in the same Copilot harness; the `published-effort` profile
 copies only the effort values, not the vendor harnesses.

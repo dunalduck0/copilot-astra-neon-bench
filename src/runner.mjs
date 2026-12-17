@@ -16,6 +16,9 @@ function stamp() {
   return new Date().toISOString().replace(/[:.]/g, "-").replace("T", "_").slice(0, 19);
 }
 
+export const PROFILE_ALIASES = { "equal-medium": "medium", "equal-high": "high" };
+export const canonicalProfile = (name) => PROFILE_ALIASES[name] ?? name;
+
 function effortFor(task, model, profileCfg, forced) {
   if (forced) return { effort: forced, source: "cli --effort" };
   if (profileCfg.effort === "published") {
@@ -59,7 +62,8 @@ export async function preflight({ config, models: ids, tasks: filter }) {
 }
 
 export async function run(opts) {
-  const { config, models: ids, profile, effort: forced, dryRun, yes, maxCreditsPerRun, maxCreditsTotal, repeat, keepWorkspaces } = opts;
+  const { config, models: ids, profile: requestedProfile, effort: forced, dryRun, yes, maxCreditsPerRun, maxCreditsTotal, repeat, keepWorkspaces } = opts;
+  const profile = canonicalProfile(requestedProfile);
   const profileCfg = config.profiles?.[profile];
   if (!profileCfg) throw new Error(`Unknown profile ${profile} (have: ${Object.keys(config.profiles ?? {}).join(", ")})`);
   const tasks = await loadTasks(opts.tasks);

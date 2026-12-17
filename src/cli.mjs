@@ -24,7 +24,7 @@ Common options:
 
 run options:
   --models a,b              Explicit Copilot model IDs (default from config). "auto" is rejected.
-  --profile name            equal-medium | equal-high | published-effort
+  --profile name            medium | high | published-effort
   --effort level            Force one effort for every model (must be supported by each)
   --dry-run                 Print the plan only
   --yes                     Required for live model calls

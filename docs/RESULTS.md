@@ -35,8 +35,8 @@ requested effort, without Auto routing or BYOK. No session hit a cap or timeout.
 
 | Profile | Model | Passed | Copilot AI credits | Wall time (sum) | Input tok | Output tok |
 |---|---|---|---|---|---|---|
-| equal-medium | gpt-6.3-astra | 10/10 | 575.4 | 10.5 min | 854,595 | 39,566 |
-| equal-medium | gemini-4-neon | 10/10 | 405.4 | 32.7 min | 1,756,222 | 167,537 |
+| medium | gpt-6.3-astra | 10/10 | 575.4 | 10.5 min | 854,595 | 39,566 |
+| medium | gemini-4-neon | 10/10 | 405.4 | 32.7 min | 1,756,222 | 167,537 |
 | published-effort | gpt-6.3-astra | 10/10 | 600.0 | 11.0 min | 930,685 | 40,266 |
 | published-effort | gemini-4-neon | 10/10 | 581.4 | 61.8 min ¹ | 2,601,920 | 256,634 |
 
@@ -47,11 +47,10 @@ Total reported usage for both runs: 2,162.2 AI credits (980.8 + 1,181.4).
 - **No separation on correctness.** Both models passed every public and hidden check on
   every task in both profiles. On this reconstructed set the graders are a floor, not a
   ranking. Each cell is a single run, so the set can't show reliability differences.
-- **Speed:** Astra finished every task 2.0–5.4× faster at equal effort (up to 10× against
-  Neon at `high`), using far fewer
-  output and reasoning tokens. Neon explored more, with more tool calls and much larger
+- **Speed:** with both models at `medium`, Astra finished every task 2.0–5.4× faster (up to
+  10× against Neon at `high`), using far fewer output and reasoning tokens. Neon explored more, with more tool calls and much larger
   cached context.
-- **Copilot cost:** at equal medium effort Neon used about 30% fewer credits overall,
+- **Copilot cost:** with both models at `medium`, Neon used about 30% fewer credits overall,
   because its per-token price is lower even though it used more tokens. Raising Neon to
   `high` (published-effort) erased most of that gap: 581 vs 600 credits.
 - **Long context (08):** Astra answered in about 5s with fewer than 100 output tokens,
@@ -73,7 +72,7 @@ between `assistant.turn_start` and its `assistant.usage` with no other events. T
 consistent with a slow or queued service response rather than agent activity; the rest of
 the session took about 120s. Its wall time is reported as measured.
 
-### equal-medium (both models at `medium`)
+### Both models at `medium`
 
 | Task | Model | Effort | Result | Wall time | Input tok (cached) | Output tok (reasoning) | Copilot AI credits | API-equiv. est. | Tool calls | Valid |
 |---|---|---|---|---|---|---|---|---|---|---|
