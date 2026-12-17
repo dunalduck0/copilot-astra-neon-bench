@@ -78,55 +78,57 @@ flowchart LR
 
 ## Per-task results
 
+Bar colors: 🟦 Astra · 🟧 Neon.
+
 ### Wall time (bar length relative to the longest time)
 
 | Task | Model | Time | |
 |---|---|---:|---|
-| **10** Swift 6 package | Astra | 1m 14s | `████` |
-| | Neon | 5m 02s | `███████████████` |
-| **01** SQLite queue | Astra | 1m 01s | `███` |
-| | Neon | 3m 24s | `██████████` |
-| **02** Markdown search | Astra | 1m 13s | `████` |
-| | Neon | 6m 35s | `████████████████████` |
-| **03** Swift-to-Rust port | Astra | 1m 52s | `██████` |
-| | Neon | 4m 07s | `████████████` |
-| **04** Video+audio bug | Astra | 28.3s | `█` |
-| | Neon | 1m 30s | `█████` |
-| **05** Drum machine | Astra | 1m 48s | `█████` |
-| | Neon | 4m 44s | `██████████████` |
-| **06** Scheduler bugfix | Astra | 39.2s | `██` |
-| | Neon | 2m 17s | `███████` |
-| **07** Pricing UI | Astra | 1m 50s | `██████` |
-| | Neon | 3m 36s | `███████████` |
-| **08** Long-context Q&A | Astra | 4.9s | `█` |
-| | Neon | 24.4s | `█` |
-| **09** Voice rewrite | Astra | 17.8s | `█` |
-| | Neon | 1m 04s | `███` |
+| **10** Swift 6 package | Astra | 1m 14s | 🟦🟦🟦🟦 |
+| | Neon | 5m 02s | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **01** SQLite queue | Astra | 1m 01s | 🟦🟦🟦 |
+| | Neon | 3m 24s | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **02** Markdown search | Astra | 1m 13s | 🟦🟦🟦🟦 |
+| | Neon | 6m 35s | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **03** Swift-to-Rust port | Astra | 1m 52s | 🟦🟦🟦🟦🟦🟦 |
+| | Neon | 4m 07s | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **04** Video+audio bug | Astra | 28.3s | 🟦 |
+| | Neon | 1m 30s | 🟧🟧🟧🟧🟧 |
+| **05** Drum machine | Astra | 1m 48s | 🟦🟦🟦🟦🟦 |
+| | Neon | 4m 44s | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **06** Scheduler bugfix | Astra | 39.2s | 🟦🟦 |
+| | Neon | 2m 17s | 🟧🟧🟧🟧🟧🟧🟧 |
+| **07** Pricing UI | Astra | 1m 50s | 🟦🟦🟦🟦🟦🟦 |
+| | Neon | 3m 36s | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **08** Long-context Q&A | Astra | 4.9s | 🟦 |
+| | Neon | 24.4s | 🟧 |
+| **09** Voice rewrite | Astra | 17.8s | 🟦 |
+| | Neon | 1m 04s | 🟧🟧🟧 |
 
 ### Copilot AI credits (bar length relative to the highest credit count)
 
 | Task | Model | Credits | |
 |---|---|---:|---|
-| **10** Swift 6 package | Astra | 61.0 | `█████████████` |
-| | Neon | 52.0 | `███████████` |
-| **01** SQLite queue | Astra | 62.1 | `█████████████` |
-| | Neon | 38.0 | `████████` |
-| **02** Markdown search | Astra | 70.3 | `███████████████` |
-| | Neon | 70.6 | `███████████████` |
-| **03** Swift-to-Rust port | Astra | 85.5 | `██████████████████` |
-| | Neon | 51.5 | `███████████` |
-| **04** Video+audio bug | Astra | 28.0 | `██████` |
-| | Neon | 23.1 | `█████` |
-| **05** Drum machine | Astra | 57.8 | `████████████` |
-| | Neon | 53.4 | `███████████` |
-| **06** Scheduler bugfix | Astra | 41.2 | `█████████` |
-| | Neon | 26.7 | `██████` |
-| **07** Pricing UI | Astra | 64.0 | `█████████████` |
-| | Neon | 45.4 | `██████████` |
-| **08** Long-context Q&A | Astra | 95.5 | `████████████████████` |
-| | Neon | 32.2 | `███████` |
-| **09** Voice rewrite | Astra | 10.1 | `██` |
-| | Neon | 12.4 | `███` |
+| **10** Swift 6 package | Astra | 61.0 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| | Neon | 52.0 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **01** SQLite queue | Astra | 62.1 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| | Neon | 38.0 | 🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **02** Markdown search | Astra | 70.3 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| | Neon | 70.6 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **03** Swift-to-Rust port | Astra | 85.5 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| | Neon | 51.5 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **04** Video+audio bug | Astra | 28.0 | 🟦🟦🟦🟦🟦🟦 |
+| | Neon | 23.1 | 🟧🟧🟧🟧🟧 |
+| **05** Drum machine | Astra | 57.8 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| | Neon | 53.4 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **06** Scheduler bugfix | Astra | 41.2 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| | Neon | 26.7 | 🟧🟧🟧🟧🟧🟧 |
+| **07** Pricing UI | Astra | 64.0 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| | Neon | 45.4 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| **08** Long-context Q&A | Astra | 95.5 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| | Neon | 32.2 | 🟧🟧🟧🟧🟧🟧🟧 |
+| **09** Voice rewrite | Astra | 10.1 | 🟦🟦 |
+| | Neon | 12.4 | 🟧🟧🟧 |
 
 ### Neon ÷ Astra by task (1.0× = same as Astra; above 1.0× = Neon used more)
 
