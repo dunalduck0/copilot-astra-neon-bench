@@ -1,45 +1,28 @@
 # Benchmark report: GPT-6.3 Astra vs Gemini 4 Neon via the GitHub Copilot SDK
 
-> **Scope.** Two models, ten tasks, two runs with different effort settings, **one run per cell**.
-> Tasks are original fixtures ([PROVENANCE](PROVENANCE.md)). All figures come from
-> `results.jsonl` of the two runs below. Per-session detail is in [RESULTS](RESULTS.md).
+> **Scope.** Two models, ten tasks, one run in which both models used the `medium` effort setting,
+> **one run per task and model**. Tasks are original fixtures ([PROVENANCE](PROVENANCE.md)). All figures come
+> from `results.jsonl` of that run (runner profile ID `equal-medium`). Per-session detail is in [RESULTS](RESULTS.md).
 
-> **The two runs**
->
-> | Run | Role | Effort per task |
-> |---|---|---|
-> | **Both at `medium`** | Main comparison | `medium` for both models on every task |
-> | **Per-task settings** | Secondary | Each task and model ran at a single level, either `medium` or `high`; see the [settings key](#settings-key) |
->
-> "Per-task settings" is a name for the second run, **not an effort level**: each model only accepts its own
-> levels (`low`/`medium`/`high`, plus `xhigh`/`max` for Astra). In the code and raw data the run is called
-> `published-effort`; that is only the runner's profile ID. Likewise `equal-medium` is only the runner's ID for the first run.
->
-> **Same name, not same effort.** `medium` is defined separately by each model provider, so the shared
-> label does not imply equal reasoning, compute, token use or cost. Measured at `medium` across all ten tasks,
+> **Same name, not same effort.** These are observed results with each model at its provider's own `medium`
+> setting, not a controlled comparison: effort settings can't be verified to correspond across providers. The
+> shared label does not imply the same amount of reasoning, compute, token use or cost. Measured at `medium` across all ten tasks,
 > Astra reported **593** reasoning tokens in total and Neon **76,004**.
 
 ## At a glance
 
-| | GPT-6.3 Astra | Gemini 4 Neon |
+All rows: both models at their provider's `medium` setting, 10 tasks, one run each.
+
+| Measure | GPT-6.3 Astra | Gemini 4 Neon |
 |---|:---:|:---:|
-| Tasks passed (both runs) | ✅ 20 / 20 | ✅ 20 / 20 |
-| Valid sessions (exact model + effort, no Auto/BYOK) | 20 / 20 | 20 / 20 |
-| Faster on — both runs | **10 of 10 tasks** | 0 of 10 tasks |
-| Used fewer Copilot credits on — both at `medium` | 2 of 10 tasks | **8 of 10 tasks** |
-| Used fewer Copilot credits on — per-task settings | 5 of 10 tasks | 5 of 10 tasks |
+| Tasks passed | ✅ 10 of 10 | ✅ 10 of 10 |
+| Sessions using exactly the requested model and effort (no Auto, no BYOK) | 10 of 10 | 10 of 10 |
+| Tasks where it finished faster | **10 of 10** | 0 of 10 |
+| Tasks where it used fewer Copilot credits | 2 of 10 | **8 of 10** |
+| Total Copilot AI credits (10 tasks) | 575.4 | **405.4** (−29.5%) |
+| Total wall time (10 tasks) | **10m 27s** | 32m 42s |
+| Total reasoning tokens (10 tasks) | 593 | 76,004 |
 | Native video / audio input via Copilot | ❌ not offered | ❌ not offered |
-
-Read each row as "[model] was faster on / used fewer Copilot credits on X of 10 tasks than the other
-model". These rows **count tasks**, not credits. Neither model used zero credits on any task. A 5–5 count can still
-come with different totals, because the tasks one model wins can cost more than the ones the other wins.
-
-**Total Copilot AI credits** (difference = Neon − Astra, with Astra as the baseline)
-
-| Run | Astra | Neon | Difference | Difference (%) |
-|---|---:|---:|---:|---:|
-| Both at `medium` (main) | 575.4 | 405.4 | −170.0 | −29.5% |
-| Per-task settings | 600.0 | 581.4 | −18.6 | −3.1% |
 
 **Takeaways**
 
@@ -47,7 +30,7 @@ come with different totals, because the tasks one model wins can cost more than 
 |---|---|---|
 | 1 | No correctness gap on this task set: every public and hidden check passed for both models | Medium: single run, the graders act as a floor |
 | 2 | Astra is consistently faster (median 3.4× with both at `medium`) | High for this setup |
-| 3 | Neon is cheaper with both at `medium`; raising Neon to `high` on five tasks brings total credits close to Astra's | Medium: cost depends on run-to-run token variance |
+| 3 | Neon used fewer credits in total (−29.5%) despite using more tokens, because its per-token price is lower | Medium: cost depends on run-to-run token variance |
 | 4 | Long-context Q&A is Astra's most expensive task relative to Neon (higher input price) | Medium |
 
 ## How it was run
@@ -75,55 +58,33 @@ flowchart LR
 | Caps (user-approved) | 800 AI credits per session · 5,000 total. None were hit |
 | Bench revision | `21b7aa9` |
 
-### Settings key
-
-Efforts below are as recorded on every model call in the run data, not just as requested.
-
-| Task | Both at `medium`: Astra · Neon | Per-task: Astra | Per-task: Neon |
-|---|:---:|:---:|:---:|
-| **01** SQLite queue | medium · medium | medium | **high** |
-| **02** Markdown search | medium · medium | medium | **high** |
-| **03** Swift-to-Rust port | medium · medium | medium | **high** |
-| **04** Video+audio bug | medium · medium | medium | medium |
-| **05** Drum machine | medium · medium | medium | **high** |
-| **06** Scheduler bugfix | medium · medium | medium | medium |
-| **07** Pricing UI | medium · medium | medium | **high** |
-| **08** Long-context Q&A | medium · medium | **high** | **high** |
-| **09** Voice rewrite | medium · medium | medium | medium |
-| **10** Swift 6 package | medium · medium | medium | medium |
-
 ## Run totals
 
-| Run | Model | Passed | Copilot credits | Wall time (sum) | Tool calls | Output tokens |
-|---|---|:---:|---:|---:|---:|---:|
-| Both at `medium` (main) | Astra | 10/10 | 575.4 | 10m 27s | 97 | 39,566 |
-| Both at `medium` (main) | Neon | 10/10 | 405.4 | 32m 42s | 123 | 167,537 |
-| Per-task settings | Astra | 10/10 | 600.0 | 11m 00s | 104 | 40,266 |
-| Per-task settings | Neon | 10/10 | 581.4 | 61m 51s | 146 | 256,634 |
+| Model | Tasks passed | Copilot AI credits | Wall time | Tool calls | Output tokens |
+|---|:---:|---:|---:|---:|---:|
+| Astra | 10 of 10 | 575.4 | 10m 27s | 97 | 39,566 |
+| Neon | 10 of 10 | 405.4 | 32m 42s | 123 | 167,537 |
+| **Both models** | | **980.8** | 43m 09s | 220 | 207,103 |
 
 ```mermaid
 xychart-beta
-  title "Total Copilot AI credits per model and run"
-  x-axis ["Astra · both medium", "Neon · both medium", "Astra · per-task", "Neon · per-task"]
+  title "Total Copilot AI credits per model"
+  x-axis ["Astra", "Neon"]
   y-axis "AI credits" 0 --> 700
-  bar [575.4, 405.4, 600.0, 581.4]
+  bar [575.4, 405.4]
 ```
 
 ```mermaid
 xychart-beta
-  title "Total wall time in minutes per model and run"
-  x-axis ["Astra · both medium", "Neon · both medium", "Astra · per-task", "Neon · per-task"]
-  y-axis "minutes" 0 --> 70
-  bar [10.4, 32.7, 11.0, 61.8]
+  title "Total wall time in minutes per model"
+  x-axis ["Astra", "Neon"]
+  y-axis "minutes" 0 --> 40
+  bar [10.4, 32.7]
 ```
 
-Total spent across both runs: **2,162.2 AI credits**.
+## Per-task results
 
-## Main comparison: both at `medium`
-
-Every task passed for both models, so the comparison is speed and cost. Bars are scaled to the longest value in each chart.
-
-### Wall time
+### Wall time (bar length relative to the longest time)
 
 | Task | Model | Time | |
 |---|---|---:|---|
@@ -148,7 +109,7 @@ Every task passed for both models, so the comparison is speed and cost. Bars are
 | **09** Voice rewrite | Astra | 17.8s | `█` |
 | | Neon | 1m 04s | `███` |
 
-### Copilot AI credits
+### Copilot AI credits (bar length relative to the highest credit count)
 
 | Task | Model | Credits | |
 |---|---|---:|---|
@@ -173,22 +134,18 @@ Every task passed for both models, so the comparison is speed and cost. Bars are
 | **09** Voice rewrite | Astra | 10.1 | `██` |
 | | Neon | 12.4 | `███` |
 
-### Neon relative to Astra (both at `medium`)
-
-Ratio above 1 means Neon used more; below 1 means Neon used less.
+### Neon ÷ Astra by task (1.0× = same as Astra; above 1.0× = Neon used more)
 
 ```mermaid
 xychart-beta
-  title "Neon / Astra ratio by task (both at medium)"
+  title "Neon ÷ Astra: bars = wall time, line = credits"
   x-axis ["10", "01", "02", "03", "04", "05", "06", "07", "08", "09"]
   y-axis "ratio" 0 --> 6
   bar [4.11, 3.33, 5.44, 2.21, 3.17, 2.62, 3.48, 1.97, 4.98, 3.57]
   line [0.85, 0.61, 1.00, 0.60, 0.83, 0.92, 0.65, 0.71, 0.34, 1.23]
 ```
 
-Bars = wall-time ratio · line = credit ratio.
-
-| Task | Time ratio | Credit ratio | Output-token ratio | Score (A / N) |
+| Task | Wall time, Neon ÷ Astra | Credits, Neon ÷ Astra | Output tokens, Neon ÷ Astra | Checks passed (Astra · Neon) |
 |---|---:|---:|---:|:---:|
 | **10** Swift 6 package | 4.1× | 0.85× | 9.1× | 23/23 · 23/23 |
 | **01** SQLite queue | 3.3× | 0.61× | 4.2× | 13/13 · 13/13 |
@@ -201,9 +158,9 @@ Bars = wall-time ratio · line = credit ratio.
 | **08** Long-context Q&A | 5.0× | 0.34× | 40.7× | 6/6 · 6/6 |
 | **09** Voice rewrite | 3.6× | 1.23× | 5.4× | 9/9 · 9/9 |
 
-### Where the tokens go (both at `medium`)
+### Tokens per task
 
-| Task | Astra input (cached) | Neon input (cached) | Astra output (reasoning) | Neon output (reasoning) |
+| Task | Astra input tokens (of which cached) | Neon input tokens (of which cached) | Astra output tokens (of which reasoning) | Neon output tokens (of which reasoning) |
 |---|---:|---:|---:|---:|
 | **10** Swift 6 package | 138k (84.1k) | 218k (168k) | 2.5k (0) | 23.1k (12.1k) |
 | **01** SQLite queue | 101k (49.3k) | 140k (105k) | 4.1k (109) | 17.3k (9.3k) |
@@ -216,74 +173,17 @@ Bars = wall-time ratio · line = credit ratio.
 | **08** Long-context Q&A | 96.0k (0) | 98.1k (0) | 45 (0) | 1.8k (1.8k) |
 | **09** Voice rewrite | 5.4k (0) | 5.4k (0) | 1.3k (0) | 7.2k (5.8k) |
 
-Input includes cached tokens. Credits are Copilot-reported (`totalNanoAiu / 1e9`); separate API-list-price estimates are in [RESULTS](RESULTS.md).
-
-## Secondary: per-task settings
-
-Each task and model ran at one level, either `medium` or `high` (see the [settings key](#settings-key)): mainly Neon at `high` on the harder tasks, and both models at `high` on long-context Q&A. The main comparison above keeps the same setting name for both models on every task.
-
-### Wall time
-
-| Task | Model | Time | |
-|---|---|---:|---|
-| **10** Swift 6 package | Astra | 1m 16s | `█` |
-| | Neon | 5m 10s | `█████` |
-| **01** SQLite queue | Astra | 1m 03s | `█` |
-| | Neon | 19m 08s | `████████████████████` |
-| **02** Markdown search | Astra | 1m 25s | `█` |
-| | Neon | 10m 44s | `███████████` |
-| **03** Swift-to-Rust port | Astra | 1m 53s | `██` |
-| | Neon | 5m 45s | `██████` |
-| **04** Video+audio bug | Astra | 25.7s | `█` |
-| | Neon | 1m 22s | `█` |
-| **05** Drum machine | Astra | 2m 05s | `██` |
-| | Neon | 8m 23s | `█████████` |
-| **06** Scheduler bugfix | Astra | 37.8s | `█` |
-| | Neon | 2m 29s | `███` |
-| **07** Pricing UI | Astra | 1m 52s | `██` |
-| | Neon | 6m 51s | `███████` |
-| **08** Long-context Q&A | Astra | 5.3s | `█` |
-| | Neon | 53.1s | `█` |
-| **09** Voice rewrite | Astra | 18.1s | `█` |
-| | Neon | 1m 06s | `█` |
-
-### Copilot AI credits
-
-| Task | Model | Credits | |
-|---|---|---:|---|
-| **10** Swift 6 package | Astra | 61.1 | `██████████` |
-| | Neon | 51.1 | `█████████` |
-| **01** SQLite queue | Astra | 61.7 | `██████████` |
-| | Neon | 71.8 | `████████████` |
-| **02** Markdown search | Astra | 87.9 | `███████████████` |
-| | Neon | 118.6 | `████████████████████` |
-| **03** Swift-to-Rust port | Astra | 85.5 | `██████████████` |
-| | Neon | 71.5 | `████████████` |
-| **04** Video+audio bug | Astra | 29.8 | `█████` |
-| | Neon | 17.6 | `███` |
-| **05** Drum machine | Astra | 65.7 | `███████████` |
-| | Neon | 88.9 | `███████████████` |
-| **06** Scheduler bugfix | Astra | 40.8 | `███████` |
-| | Neon | 27.2 | `█████` |
-| **07** Pricing UI | Astra | 61.7 | `██████████` |
-| | Neon | 86.2 | `███████████████` |
-| **08** Long-context Q&A | Astra | 95.6 | `████████████████` |
-| | Neon | 36.7 | `██████` |
-| **09** Voice rewrite | Astra | 10.1 | `██` |
-| | Neon | 11.7 | `██` |
-
-> ⚠️ Neon on **01** includes one model call that took ~17 minutes (1,029 s from `turn_start` to `usage`, no other events), which points to a slow service response rather than agent work. It is reported as measured.
+API-list-price estimates per session: [RESULTS](RESULTS.md).
 
 ## Capability and validity notes
 
 | Topic | Status | Effect on this report |
 |---|---|---|
 | Native video / audio input | ❌ Copilot model catalog lists images + PDF only, for both models | Task 04 ran in **shared-derived** mode (frames + WAV-derived data on disk), not native MP4/audio/FPS |
-| Neon `xhigh` effort | ❌ not in the SDK's supported efforts | The per-task settings run caps Neon at `high` |
 | Harness | Copilot runtime with its own system prompt and tools | Results reflect Copilot's agent harness, not each vendor's native tooling |
 | Task fixtures | Original fixtures, one per task | Conclusions apply to this task set only |
-| Repetitions | 1 run per cell | No variance estimate; differences under about 1.5× may be noise |
-| Model / effort verification | ✅ every call matched, no Auto, no BYOK | All 40 sessions counted |
+| Repetitions | 1 run per task and model | No variance estimate; differences under about 1.5× may be noise |
+| Model / effort verification | ✅ every call matched, no Auto, no BYOK | All 20 sessions counted |
 | Policy denials | 1–2 per session in 05 / 07 (browser or `npx` probes outside the workspace) | Both models continued and passed |
 
 ## Reproduce

@@ -20,8 +20,8 @@ and [How I test AI models](https://flaviocopes.com/how-i-test-ai-models/).
   video task runs in a labelled shared-derived mode (frames + WAV). See
   [docs/CAPABILITIES.md](docs/CAPABILITIES.md).
 
-**Report:** [docs/REPORT.md](docs/REPORT.md) has charts, per-task comparisons and a side-by-side
-with the original blog post. Raw per-session tables are in [docs/RESULTS.md](docs/RESULTS.md).
+**Report:** [docs/REPORT.md](docs/REPORT.md) has charts and per-task results for the run with both
+models at their provider's `medium` setting. Raw per-session tables are in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Tasks
 
@@ -62,7 +62,7 @@ node src/cli.mjs run --yes --tasks 01-sqlite-queue,09-mb05-voice-rewrite --repea
 node src/cli.mjs report                      # Markdown scoreboard for the latest run
 ```
 
-Profiles (`bench.config.json`): `equal-medium` (default, controlled), `equal-high`,
+Profiles (`bench.config.json`): `equal-medium` (default; same setting name, `medium`, for both models), `equal-high`,
 `published-effort` (per-task efforts as reported by the post; still the Copilot harness).
 `--effort` forces one effort for every model; unsupported efforts are refused, not
 downgraded.
