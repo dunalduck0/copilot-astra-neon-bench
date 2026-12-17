@@ -76,22 +76,6 @@ flowchart LR
 | Neon | 10 of 10 | 405.4 | 32m 42s | 123 | 167,537 |
 | **Both models** | | **980.8** | 43m 09s | 220 | 207,103 |
 
-```mermaid
-xychart-beta
-  title "Total Copilot AI credits per model"
-  x-axis ["Astra", "Neon"]
-  y-axis "AI credits" 0 --> 700
-  bar [575.4, 405.4]
-```
-
-```mermaid
-xychart-beta
-  title "Wall time in minutes, sum of 10 task sessions"
-  x-axis ["Astra", "Neon"]
-  y-axis "minutes" 0 --> 40
-  bar [10.4, 32.7]
-```
-
 ## Per-task results
 
 ### Wall time (bar length relative to the longest time)
