@@ -132,15 +132,6 @@ Bar colors: 🟦 Astra · 🟧 Neon.
 
 ### Neon ÷ Astra by task (1.0× = same as Astra; above 1.0× = Neon used more)
 
-```mermaid
-xychart-beta
-  title "Neon ÷ Astra: bars = wall time, line = credits"
-  x-axis ["10", "01", "02", "03", "04", "05", "06", "07", "08", "09"]
-  y-axis "ratio" 0 --> 6
-  bar [4.11, 3.33, 5.44, 2.21, 3.17, 2.62, 3.48, 1.97, 4.98, 3.57]
-  line [0.85, 0.61, 1.00, 0.60, 0.83, 0.92, 0.65, 0.71, 0.34, 1.23]
-```
-
 | Task | Wall time, Neon ÷ Astra | Credits, Neon ÷ Astra | Output tokens, Neon ÷ Astra | Checks passed (Astra · Neon) |
 |---|---:|---:|---:|:---:|
 | **10** Swift 6 package | 4.1× | 0.85× | 9.1× | 23/23 · 23/23 |
